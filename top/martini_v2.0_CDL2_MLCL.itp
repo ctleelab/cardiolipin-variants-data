@@ -19,6 +19,8 @@
 
 ; Modified from CDL2 removing one chain
 
+
+
 ;;; BONDED PARAMETERS
 ; aliases for bonds
 #define  mb_pg1    0.370  5500.0 ; phosphatidyl/linking glycerol
