@@ -13,7 +13,10 @@ compressed-x-precision   = 100
 cutoff-scheme            = Verlet
 nstlist                  = 20
 pbc                      = xyz
-verlet-buffer-tolerance  = 0.005
+;verlet-buffer-tolerance  = 0.005
+; OVERRIDE for some systems initially
+verlet-buffer-tolerance  = -1
+rlist                   = 1.4
 
 epsilon_r                = 15
 coulombtype              = reaction-field
