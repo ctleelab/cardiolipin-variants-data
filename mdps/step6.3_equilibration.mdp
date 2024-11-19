@@ -1,8 +1,9 @@
-define                   = -DBILAYER_LIPIDHEAD_FC=100 -DPOSRES -DPOSRES_FC=100
+define                   = -DBILAYER_LIPIDHEAD_FC=100 ;-DPOSRES -DPOSRES_FC=100
 integrator               = md
 tinit                    = 0.0
 dt                       = 0.005
-nsteps                   = 500000
+nsteps                   = 1000000
+
 
 nstlog                   = 1000
 nstenergy                = 1000
@@ -11,7 +12,6 @@ compressed-x-precision   = 100
 
 cutoff-scheme            = Verlet
 nstlist                  = 20
-ns_type                  = grid
 pbc                      = xyz
 verlet-buffer-tolerance  = 0.005
 
