@@ -1,6 +1,6 @@
 ; soft core minimization
 
-define                   = -DFLEXIBLE
+;define                   = -DFLEXIBLE
 integrator               = steep
 tinit                    = 0.0
 nsteps                   = 1000   
