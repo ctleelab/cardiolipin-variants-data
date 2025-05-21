@@ -1,2 +1,7 @@
-
-.DS_Store
+echo "trajectories/" >> .gitignore
+echo "*.xtc" >> .gitignoretrajectories/
+*.xtc
+*.trr
+*.edr
+*.log
+*.tpr
