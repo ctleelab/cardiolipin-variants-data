@@ -2,7 +2,7 @@
 ;	File 'mdout.mdp' was generated
 ;	By user: casakurai (1495495071)
 ;	On host: manta.ctleelab.ucsd.edu
-;	At date: Tue May 20 17:22:14 2025
+;	At date: Wed May 21 21:46:14 2025
 ;
 ;	Created by:
 ;	                     :-) GROMACS - gmx grompp, 2024.4 (-:
@@ -11,25 +11,25 @@
 ;	Data prefix:  /software/repo/gromacs/2024.4
 ;	Working dir:  /scratch/casakurai/cardiolipin-variants-data
 ;	Command line:
-;	  gmx grompp -f ./mdps/step6.2_equilibration.mdp -c ./system1/system1_40nm_neutral_min1.gro -p ./system1/system1_40nm_neutral.top -o system1_40nm_neutral_min1.tpr -maxwarn 1
+;	  gmx grompp -f ./mdps/step7.3_production.mdp -c ./system1/system1_40nm_neutral_prod1.gro -p ./system1/system1_40nm_neutral.top -o system1_40nm_neutral_prod1.tpr -maxwarn 1
 
 ; VARIOUS PREPROCESSING OPTIONS
 ; Preprocessor information: use cpp syntax.
 ; e.g.: -I/home/joe/doe -I/home/mary/roe
 include                  = 
 ; e.g.: -DPOSRES -DFLEXIBLE (note these variable names are case sensitive)
-define                   = -DPOSRES_TOCL
+define                   = 
 
 ; RUN CONTROL PARAMETERS
 integrator               = md
 ; Start time and timestep in ps
 tinit                    = 0.0
-dt                       = 0.002
-nsteps                   = 500000
+dt                       = 0.020
+nsteps                   = 5000000
 ; For exact run continuation or redoing part of a run
-init-step                = 0
+init_step                = 0
 ; Part index is updated automatically on checkpointing (keeps files separate)
-simulation-part          = 1
+simulation-part          = 0
 ; Multiple time-stepping
 mts                      = no
 ; factor by which to increase the mass of the lightest atoms
@@ -63,16 +63,16 @@ rtpi                     = 0.05
 
 ; OUTPUT CONTROL OPTIONS
 ; Output frequency for coords (x), velocities (v) and forces (f)
-nstxout                  = 0
-nstvout                  = 0
-nstfout                  = 0
+nstxout                  = 250
+nstvout                  = 250
+nstfout                  = 250
 ; Output frequency for energies to log file and energy file
-nstlog                   = 1000
+nstlog                   = 250
 nstcalcenergy            = 100
-nstenergy                = 1000
+nstenergy                = 250
 ; Output frequency and precision for .xtc file
-nstxout-compressed       = 1000
-compressed-x-precision   = 100
+nstxout-compressed       = 0
+compressed-x-precision   = 1000
 ; This selects the subset of atoms for the compressed
 ; trajectory file. You can select multiple groups. By
 ; default, all atoms will be written.
@@ -84,7 +84,7 @@ energygrps               =
 ; cut-off scheme (Verlet: particle based cut-offs)
 cutoff-scheme            = Verlet
 ; nblist update frequency
-nstlist                  = 20
+nstlist                  = 40
 ; Periodic boundary conditions: xyz, no, xy
 pbc                      = xyz
 periodic-molecules       = no
@@ -147,11 +147,11 @@ tc-grps                  = system
 tau_t                    = 1.0
 ref_t                    = 303.0
 ; pressure coupling     
-Pcoupl                   = berendsen
+Pcoupl                   = Parrinello-rahman
 Pcoupltype               = semiisotropic
 nstpcouple               = -1
 ; Time constant (ps), compressibility (1/bar) and reference P (bar)
-tau_p                    = 5.0
+tau_p                    = 12.0
 compressibility          = 3e-4 3e-4
 ref_p                    = 1.0  1.0
 ; Scaling of reference coordinates, No, All or COM
@@ -173,9 +173,9 @@ annealing-time           =
 annealing-temp           = 
 
 ; GENERATE VELOCITIES FOR STARTUP RUN
-gen_vel                  = yes
-gen_temp                 = 303.15
-gen_seed                 = 9122269091
+gen_vel                  = no
+gen-temp                 = 300
+gen-seed                 = 2079292383
 
 ; OPTIONS FOR BONDS    
 constraints              = none

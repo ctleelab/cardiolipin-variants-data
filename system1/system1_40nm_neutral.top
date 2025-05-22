@@ -4,7 +4,6 @@
 #include "../toppar/martini_v3.0_openbeta/martini_v3.0.0_phospholipids_CL_v2_openbeta.itp"
 #include "../toppar/martini_v3.0_openbeta/martini_v3.0.0_phospholipids_PG_v2_openbeta.itp"
 #include "../toppar/martini_v3.0_openbeta/martini_v3.0.0_solvents_v1.itp"
-#include "../toppar/martini_v3.0_openbeta/system1_posre_tocl_head.itp"
 
 
 

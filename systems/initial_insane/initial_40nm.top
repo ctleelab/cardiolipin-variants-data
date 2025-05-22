@@ -1,0 +1,12 @@
+#include "martini.itp"
+
+[ system ]
+; name
+INSANE! Membrane UpperLeaflet>TOCL=100.0 LowerLeaflet>TOCL=100.0
+
+
+[ molecules ]
+; name  number
+TOCL          2704
+TOCL          2704
+W           266317

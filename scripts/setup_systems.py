@@ -5,6 +5,7 @@ import subprocess
 import MDAnalysis
 import os
 from pathlib import Path
+import numpy as np
 
 import util
 
@@ -19,9 +20,16 @@ for sim in util.system_compositions:
     if v != 100:
         raise RuntimeError(f"Molfractions for system {sim} don't add up to 100")
 
-sim_path = Path("sims")
+sim_path = Path("sims_new")
+
+
+cdl2_sims = [16,17,19,20,21,22,23,24]
 
 for sim, composition in util.system_compositions.items():
+
+    if sim not in cdl2_sims:
+        continue
+
     for size in ["large", "small"]:
         if size == "large":
             box_size = large_box_size
@@ -40,10 +48,11 @@ for sim, composition in util.system_compositions.items():
                 args
             ) = f"insane -salt 0.15 -sol W:90 -sol WF:10 -x {box_size[0]} -y {box_size[1]} -z {box_size[2]} -o {grofile} -p {topfile}  -pbc rectangular "
         else:
-            args = f"insane -salt 0.15 -sol W -x {box_size[0]} -y {box_size[1]} -z {box_size[2]} -o {grofile} -p {topfile}  -pbc rectangular "
+            args = f"insane -salt 0.15 -sol W:90 -sol WF:10 -x {box_size[0]} -y {box_size[1]} -z {box_size[2]} -o {grofile} -p {topfile}  -pbc rectangular "
         for lipid, chi in composition.items():
             if chi == 0:
                 continue
+            # args += f"-l {lipid}:{chi} -u {lipid}:{chi} "
             args += f"-l M2.{lipid}:{chi} -u M2.{lipid}:{chi} "
         # print(args)
         subprocess.run(args, shell=True, check=True)
@@ -58,12 +67,12 @@ for sim, composition in util.system_compositions.items():
         ) as ndx:
             ndx.write(u.atoms, name="system")
             ndx.write(membrane, name="membrane")
+    print("================\n\n")
+
 
 
 # Compare the discretized composition to the target composition
 for sim, composition in util.system_compositions.items():
-    if sim != 25:
-        continue
     for size in ["large", "small"]:
         if size == "large":
             box_size = large_box_size
@@ -77,6 +86,7 @@ for sim, composition in util.system_compositions.items():
 
         u = MDAnalysis.Universe(topfile, grofile, topology_format="ITP")
         d = util.count_residues(u)
+        c = u.atoms.charges
 
         total_lipids = 0
         for k in util.lipid_names:
@@ -96,6 +106,7 @@ for sim, composition in util.system_compositions.items():
                 base_composition_str += f"{k}: {0:0.2f}; "
                 normed_comp[k] = 0
         print(sim_dir)
+        print(f"CHARGE: {np.sum(c)}")
         print(discretized_composition_str)
         print(base_composition_str)
-        print()
+        print("================\n\n")
