@@ -2,16 +2,16 @@
 ;	File 'mdout.mdp' was generated
 ;	By user: casakurai (1495495071)
 ;	On host: manta.ctleelab.ucsd.edu
-;	At date: Wed May 21 21:46:14 2025
+;	At date: Thu May 22 10:11:35 2025
 ;
 ;	Created by:
 ;	                     :-) GROMACS - gmx grompp, 2024.4 (-:
 ;	
 ;	Executable:   /software/repo/gromacs/2024.4/bin/gmx
 ;	Data prefix:  /software/repo/gromacs/2024.4
-;	Working dir:  /scratch/casakurai/cardiolipin-variants-data
+;	Working dir:  /scratch/casakurai/cardiolipin-variants-data/scripts
 ;	Command line:
-;	  gmx grompp -f ./mdps/step7.3_production.mdp -c ./system1/system1_40nm_neutral_prod1.gro -p ./system1/system1_40nm_neutral.top -o system1_40nm_neutral_prod1.tpr -maxwarn 1
+;	  gmx grompp -f /scratch/casakurai/cardiolipin-variants-data/mdps/step6.0_minimization.mdp -c /scratch/casakurai/cardiolipin-variants-data/systems/system2_CDL_sat1/minimization/initial.gro -r /scratch/casakurai/cardiolipin-variants-data/systems/system2_CDL_sat1/minimization/initial.gro -p /scratch/casakurai/cardiolipin-variants-data/systems/system2_CDL_sat1/minimization/system.top -o /scratch/casakurai/cardiolipin-variants-data/systems/system2_CDL_sat1/minimization/minimization0.tpr
 
 ; VARIOUS PREPROCESSING OPTIONS
 ; Preprocessor information: use cpp syntax.
@@ -21,15 +21,15 @@ include                  =
 define                   = 
 
 ; RUN CONTROL PARAMETERS
-integrator               = md
+integrator               = steep
 ; Start time and timestep in ps
 tinit                    = 0.0
-dt                       = 0.020
-nsteps                   = 5000000
+dt                       = 0.001
+nsteps                   = 1000
 ; For exact run continuation or redoing part of a run
-init_step                = 0
+init-step                = 0
 ; Part index is updated automatically on checkpointing (keeps files separate)
-simulation-part          = 0
+simulation-part          = 1
 ; Multiple time-stepping
 mts                      = no
 ; factor by which to increase the mass of the lightest atoms
@@ -63,16 +63,16 @@ rtpi                     = 0.05
 
 ; OUTPUT CONTROL OPTIONS
 ; Output frequency for coords (x), velocities (v) and forces (f)
-nstxout                  = 250
-nstvout                  = 250
-nstfout                  = 250
+nstxout                  = 0
+nstvout                  = 0
+nstfout                  = 0
 ; Output frequency for energies to log file and energy file
-nstlog                   = 250
+nstlog                   = 100
 nstcalcenergy            = 100
-nstenergy                = 250
+nstenergy                = 100
 ; Output frequency and precision for .xtc file
-nstxout-compressed       = 0
-compressed-x-precision   = 1000
+nstxout-compressed       = 1000
+compressed-x-precision   = 100
 ; This selects the subset of atoms for the compressed
 ; trajectory file. You can select multiple groups. By
 ; default, all atoms will be written.
@@ -84,17 +84,17 @@ energygrps               =
 ; cut-off scheme (Verlet: particle based cut-offs)
 cutoff-scheme            = Verlet
 ; nblist update frequency
-nstlist                  = 40
+nstlist                  = 20
 ; Periodic boundary conditions: xyz, no, xy
 pbc                      = xyz
 periodic-molecules       = no
 ; Allowed energy drift due to the Verlet buffer in kJ/mol/ps per atom,
 ; a value of -1 means: use rlist
-verlet-buffer-tolerance  = 0.005
+verlet-buffer-tolerance  = -1
 ; Allowed error in the average pressure due to the Verlet buffer for LJ interactions
 verlet-buffer-pressure-tolerance = 0.5
 ; nblist cut-off        
-rlist                    = 1
+rlist                    = 1.4
 ; long-range cut-off for switched potentials
 
 ; OPTIONS FOR ELECTROSTATICS AND VDW
@@ -137,23 +137,23 @@ implicit-solvent         = no
 ensemble-temperature-setting = auto
 ensemble-temperature     = -1
 ; Temperature coupling  
-tcoupl                   = v-rescale
+tcoupl                   = No
 nsttcouple               = -1
 nh-chain-length          = 10
 print-nose-hoover-chain-variables = no
 ; Groups to couple separately
-tc-grps                  = system
+tc-grps                  = 
 ; Time constant (ps) and reference temperature (K)
-tau_t                    = 1.0
-ref_t                    = 303.0
+tau-t                    = 
+ref-t                    = 
 ; pressure coupling     
-Pcoupl                   = Parrinello-rahman
-Pcoupltype               = semiisotropic
+pcoupl                   = No
+pcoupltype               = Isotropic
 nstpcouple               = -1
 ; Time constant (ps), compressibility (1/bar) and reference P (bar)
-tau_p                    = 12.0
-compressibility          = 3e-4 3e-4
-ref_p                    = 1.0  1.0
+tau-p                    = 5
+compressibility          = 
+ref-p                    = 
 ; Scaling of reference coordinates, No, All or COM
 refcoord_scaling         = all
 
@@ -173,9 +173,9 @@ annealing-time           =
 annealing-temp           = 
 
 ; GENERATE VELOCITIES FOR STARTUP RUN
-gen_vel                  = no
-gen-temp                 = 300
-gen-seed                 = 2079292383
+gen_vel                  = yes
+gen_temp                 = 303.15
+gen-seed                 = -1113915683
 
 ; OPTIONS FOR BONDS    
 constraints              = none
@@ -246,15 +246,15 @@ orire-fitgrp             =
 nstorireout              = 100
 
 ; Free energy variables
-free-energy              = no
-couple-moltype           = 
+free-energy              = yes
+couple-moltype           = system
 couple-lambda0           = vdw-q
-couple-lambda1           = vdw-q
-couple-intramol          = no
-init-lambda              = -1
+couple-lambda1           = none
+couple-intramol          = yes
+init-lambda              = 0.01
 init-lambda-state        = -1
 delta-lambda             = 0
-nstdhdl                  = 50
+nstdhdl                  = 0
 fep-lambdas              = 
 mass-lambdas             = 
 coul-lambdas             = 
@@ -266,11 +266,11 @@ calc-lambda-neighbors    = 1
 init-lambda-weights      = 
 dhdl-print-energy        = no
 sc-function              = beutler
-sc-alpha                 = 0
-sc-power                 = 1
+sc-alpha                 = 4
+sc-power                 = 2
 sc-r-power               = 6
 sc-sigma                 = 0.3
-sc-coul                  = no
+sc-coul                  = yes
 sc-gapsys-scale-linpoint-lj = 0.85
 sc-gapsys-scale-linpoint-q = 0.3
 sc-gapsys-sigma-lj       = 0.3

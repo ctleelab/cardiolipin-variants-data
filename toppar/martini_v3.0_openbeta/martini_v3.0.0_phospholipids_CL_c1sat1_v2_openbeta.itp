@@ -167,3 +167,10 @@
  15 20 21  a_GL_C1_C4_glyc
  20 21 22  a_C1_C4_C1_def
  21 22 23  a_C4_C1_C1_def
+
+#ifdef BILAYER_LIPIDHEAD_FC
+    [ position_restraints ]
+    ;to fix Z postion of head grop in bilayer simulation
+    ; atom   func     x        y         z 
+      1       1      0.0      0.0     BILAYER_LIPIDHEAD_FC
+#endif
