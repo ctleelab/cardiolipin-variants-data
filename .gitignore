@@ -1,6 +1,7 @@
 echo "trajectories/" >> .gitignore
 echo "*.xtc" >> .gitignoretrajectories/
 to-delete/
+system1/
 *.xtc
 *.trr
 *.edr
