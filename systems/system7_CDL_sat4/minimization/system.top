@@ -1,0 +1,21 @@
+#include "/scratch/casakurai/cardiolipin-variants-data/toppar/martini_v3.0_openbeta/martini_v3.0.0.itp"
+#include "/scratch/casakurai/cardiolipin-variants-data/toppar/martini_v3.0_openbeta/martini_v3.0.0_ffbonded_v2_openbeta.itp"
+#include "/scratch/casakurai/cardiolipin-variants-data/toppar/martini_v3.0_openbeta/martini_v3.0.0_ions_v1.itp"
+#include "/scratch/casakurai/cardiolipin-variants-data/toppar/martini_v3.0_openbeta/martini_v3.0.0_phospholipids_CL_sat4_v2_openbeta.itp"
+#include "/scratch/casakurai/cardiolipin-variants-data/toppar/martini_v3.0_openbeta/martini_v3.0.0_phospholipids_PG_v2_openbeta.itp"
+#include "/scratch/casakurai/cardiolipin-variants-data/toppar/martini_v3.0_openbeta/martini_v3.0.0_solvents_v1.itp"
+
+
+
+[ system ]
+; name
+INSANE! Membrane UpperLeaflet>TOCL=100.0 LowerLeaflet>TOCL=100.0
+
+
+[ molecules ]
+; name  number
+TOCL          2704
+TOCL          2704
+W           248275
+NA               14429
+CL               3613
