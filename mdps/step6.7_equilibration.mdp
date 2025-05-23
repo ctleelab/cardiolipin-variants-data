@@ -1,4 +1,5 @@
-;no force imposed on lipid bilayer 
+;no force imposed on lipid bilayer
+;nsteps still needs to be adjusted
 integrator               = md
 tinit                    = 0.0
 dt                       = 0.020
