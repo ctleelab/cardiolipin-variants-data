@@ -1,0 +1,15 @@
+#include "/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/toppar/martini_v3.0_openbeta/martini.itp"
+
+
+[ system ]
+; name
+INSANE! Membrane UpperLeaflet>CDL=100.0 LowerLeaflet>CDL=100.0 large box
+
+
+[ molecules ]
+; name  number
+CDL           2704
+CDL           2704
+W           248223
+NA               14429
+CL               3613

@@ -1,4 +1,4 @@
-; Cardiolipin (CL) 2-
+; Cardiolipin (CDL) 2-
 ;
 ; Please cite:
 ; KBP et al. TBD
@@ -11,38 +11,38 @@
 
 ;;;;; 
 ;;;;; Tetraoleoyl cardiolipin 
-;;;;; CL
+;;;;; CDL
 ;;;;; 
 
 [ moleculetype ]
 ; molname  nrexcl
-  CL     1 
+  CDL     1 
 
 [ atoms ]
 ; i type resnr residue atom cgnr charge
-  1 N6   1     CL    GLC   1    0.0 ; linking bead
-  2 Q5   1     CL    PO41  2   -1.0 ; first phosphatidyl group
-  3 SN4a 1     CL    GL11  3    0.0 ; first glycerol group
-  4 SN4a 1     CL    GL21  4    0.0
-  5 C1   1     CL    C1A1  5    0.0 ; aliphatic tail A1
-  6 C4h  1     CL    D2A1  6    0.0
-  7 C1   1     CL    C3A1  7    0.0
-  8 C1   1     CL    C4A1  8    0.0
-  9 C1   1     CL    C1B1 10    0.0 ; aliphatic tail B1
- 10 C4h  1     CL    D2B1 11    0.0
- 11 C1   1     CL    C3B1 12    0.0
- 12 C1   1     CL    C4B1 13    0.0
- 13 Q5   1     CL    PO42 15   -1.0 ; second phosphatidyl group
- 14 SN4a 1     CL    GL12 16    0.0 ; second glycerol group
- 15 SN4a 1     CL    GL22 17    0.0
- 16 C1   1     CL    C1A2 18    0.0 ; aliphatic tail A2
- 17 C4h  1     CL    D2A2 19    0.0
- 18 C1   1     CL    C3A2 20    0.0
- 19 C1   1     CL    C4A2 21    0.0
- 20 C1   1     CL    C1B2 23    0.0 ; aliphatic tail B2
- 21 C4h  1     CL    D2B2 24    0.0
- 22 C1   1     CL    C3B2 25    0.0
- 23 C1   1     CL    C4B2 26    0.0
+  1 N6   1     CDL    GLC   1    0.0 ; linking bead
+  2 Q5   1     CDL    PO41  2   -1.0 ; first phosphatidyl group
+  3 SN4a 1     CDL    GL11  3    0.0 ; first glycerol group
+  4 SN4a 1     CDL    GL21  4    0.0
+  5 C1   1     CDL    C1A1  5    0.0 ; aliphatic tail A1
+  6 C4h  1     CDL    D2A1  6    0.0
+  7 C1   1     CDL    C3A1  7    0.0
+  8 C1   1     CDL    C4A1  8    0.0
+  9 C1   1     CDL    C1B1 10    0.0 ; aliphatic tail B1
+ 10 C4h  1     CDL    D2B1 11    0.0
+ 11 C1   1     CDL    C3B1 12    0.0
+ 12 C1   1     CDL    C4B1 13    0.0
+ 13 Q5   1     CDL    PO42 15   -1.0 ; second phosphatidyl group
+ 14 SN4a 1     CDL    GL12 16    0.0 ; second glycerol group
+ 15 SN4a 1     CDL    GL22 17    0.0
+ 16 C1   1     CDL    C1A2 18    0.0 ; aliphatic tail A2
+ 17 C4h  1     CDL    D2A2 19    0.0
+ 18 C1   1     CDL    C3A2 20    0.0
+ 19 C1   1     CDL    C4A2 21    0.0
+ 20 C1   1     CDL    C1B2 23    0.0 ; aliphatic tail B2
+ 21 C4h  1     CDL    D2B2 24    0.0
+ 22 C1   1     CDL    C3B2 25    0.0
+ 23 C1   1     CDL    C4B2 26    0.0
 
 [ bonds ]
 ; i  j 
