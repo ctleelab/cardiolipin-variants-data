@@ -14,8 +14,8 @@ echo "OFFSET: $OFFSET"
 
 #sets the base path
 MDP_BASE="/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps"
-minimization="/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system2_CDL_sat1c1/minimization"
-equil="/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system2_CDL_sat1c1/equil"
+minimization="/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/minimization"
+equil="/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil"
 
 #first equilibration 
 #maxwarn set at 1 to allow Berendsen barostat to be used
@@ -28,16 +28,16 @@ gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.3_equilibration
 gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration2"  
 
 #third equilibration
-#gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.4_equilibration.mdp" -c "${equil}/equilibration2.gro" -r "${equil}/equilibration2.gro" -o "${equil}/equilibration3.tpr"  -t "${equil}/equilibration2.cpt" -maxwarn 1
-#gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration3" 
+gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.4_equilibration.mdp" -c "${equil}/equilibration2.gro" -r "${equil}/equilibration2.gro" -o "${equil}/equilibration3.tpr"  -t "${equil}/equilibration2.cpt" -maxwarn 1
+gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration3" 
 
 #fourth equilibration 
-#gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.5_equilibration.mdp" -c "${equil}/equilibration3.gro" -r "${equil}/equilibration3.gro" -o "${equil}/equilibration4.tpr"-t -t "${equil}/equilibration3.cpt" -maxwarn 1
-#gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration4"  
+gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.5_equilibration.mdp" -c "${equil}/equilibration3.gro" -r "${equil}/equilibration3.gro" -o "${equil}/equilibration4.tpr"-t -t "${equil}/equilibration3.cpt" -maxwarn 1
+gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration4"  
 
 #fifth equilibration
-#gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.6_equilibration.mdp" -c "${equil}/equilibration4.gro" -r "${equil}/equilibration4.gro" -o "${equil}/equilibration5.tpr" -t "${equil}/equilibration4.cpt" -maxwarn 1
-#gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration5" 
+gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.6_equilibration.mdp" -c "${equil}/equilibration4.gro" -r "${equil}/equilibration4.gro" -o "${equil}/equilibration5.tpr" -t "${equil}/equilibration4.cpt" -maxwarn 1
+gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration5" 
 
 #sixth equilibration 
 #no force imposed on lipids 
