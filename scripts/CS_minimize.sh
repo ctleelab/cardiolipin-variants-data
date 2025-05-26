@@ -2,7 +2,7 @@
 set -e 
 #sets the base path
 MDP_BASE="/scratch/casakurai/cardiolipin-variants-data/mdps"
-minimization="/scratch/casakurai/cardiolipin-variants-data/systems/system7_CDL_sat4/minimization"
+minimization="/scratch/casakurai/cardiolipin-variants-data/systems/system1_CDL/minimization"
 
 
 #this prevents GROMACS from creating backup files (#file.x#)
@@ -11,7 +11,7 @@ export GMX_MAXBACKUP=-1
 export GMX_MAXCONSTRWARN=-1
 
 #creates the .tpr file
-#gmx grompp -f "${MDP_BASE}/step6.0_minimization.mdp" -c "${minimization}/initial.gro" -r "${minimization}/initial.gro" -p "${minimization}/system.top" -o "${minimization}/minimization0.tpr"
+gmx grompp -f "${MDP_BASE}/step6.0_minimization.mdp" -c "${minimization}/initial.gro" -r "${minimization}/initial.gro" -p "${minimization}/system.top" -o "${minimization}/minimization0.tpr"
 
 #-deffnm GROMACS will automatically name all input and output files with minimization0
 #-64 means use of 64 threads
