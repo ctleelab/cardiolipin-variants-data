@@ -35,11 +35,11 @@
  14 SN4a 1     SCLc1234    GL12 16    0.0 ; second glycerol group
  15 SN4a 1     SCLc1234    GL22 17    0.0
  16 C1   1     SCLc1234    C1A2 18    0.0 ; aliphatic tail A2
- 17 C1 1     SCLc1234    D2A2 19      0.0 ;changed for sat
+ 17 C1 1       SCLc1234    D2A2 19      0.0 ;changed for sat
  18 C1   1     SCLc1234    C3A2 20    0.0
  19 C1   1     SCLc1234    C4A2 21    0.0
  20 C1   1     SCLc1234    C1B2 23    0.0 ; aliphatic tail B2
- 21 C1  1     SCLc1234    D2B2 24     0.0 ;changed for sat
+ 21 C1  1      SCLc1234    D2B2 24     0.0 ;changed for sat
  22 C1   1     SCLc1234    C3B2 25    0.0
  23 C1   1     SCLc1234    C4B2 26    0.0
 
