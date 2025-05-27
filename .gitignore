@@ -1,7 +1,10 @@
 to-delete/
 system1/
+__pycache__/
 *.xtc
 *.trr
 *.edr
 *.log
 *.tpr
+*.gro
+*.cpt
