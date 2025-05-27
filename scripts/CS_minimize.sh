@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e 
 #sets the base path
-MDP_BASE="/scratch/casakurai/cardiolipin-variants-data/mdps"
-minimization="/scratch/casakurai/cardiolipin-variants-data/systems/system1_CDL/minimization"
+MDP_BASE="/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps"
+minimization="/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/minimization"
 
 
 #this prevents GROMACS from creating backup files (#file.x#)
