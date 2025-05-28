@@ -8,3 +8,5 @@ __pycache__/
 *.tpr
 *.gro
 *.cpt
+*.xvg
+*.png
