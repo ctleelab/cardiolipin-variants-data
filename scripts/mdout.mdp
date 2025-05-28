@@ -2,7 +2,7 @@
 ;	File 'mdout.mdp' was generated
 ;	By user: casakurai (1495495071)
 ;	On host: manta.ctleelab.ucsd.edu
-;	At date: Tue May 27 19:09:20 2025
+;	At date: Tue May 27 21:25:27 2025
 ;
 ;	Created by:
 ;	                     :-) GROMACS - gmx grompp, 2024.4 (-:
@@ -11,21 +11,21 @@
 ;	Data prefix:  /software/repo/gromacs/2024.4
 ;	Working dir:  /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/scripts
 ;	Command line:
-;	  gmx grompp -p /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/minimization/system.top -f /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps/step6.6_equilibration.mdp -c /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration4.gro -r /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration4.gro -o /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration5.tpr -t /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration4.cpt -maxwarn 1
+;	  gmx grompp -p /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/minimization/system.top -f /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps/step6.7_equilibration.mdp -c /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration5.gro -r /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration5.gro -o /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration6.tpr -t /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration5.cpt -maxwarn 1
 
 ; VARIOUS PREPROCESSING OPTIONS
 ; Preprocessor information: use cpp syntax.
 ; e.g.: -I/home/joe/doe -I/home/mary/roe
 include                  = 
 ; e.g.: -DPOSRES -DFLEXIBLE (note these variable names are case sensitive)
-define                   = -DBILAYER_LIPIDHEAD_FC=20
+define                   = 
 
 ; RUN CONTROL PARAMETERS
 integrator               = md
 ; Start time and timestep in ps
 tinit                    = 0.0
 dt                       = 0.020
-nsteps                   = 5000000
+nsteps                   = 1000000
 ; For exact run continuation or redoing part of a run
 init-step                = 0
 ; Part index is updated automatically on checkpointing (keeps files separate)
@@ -175,7 +175,7 @@ annealing-temp           =
 ; GENERATE VELOCITIES FOR STARTUP RUN
 gen_vel                  = no
 gen-temp                 = 300
-gen-seed                 = -109346898
+gen-seed                 = -445155377
 
 ; OPTIONS FOR BONDS    
 constraints              = none
