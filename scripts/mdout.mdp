@@ -2,7 +2,7 @@
 ;	File 'mdout.mdp' was generated
 ;	By user: casakurai (1495495071)
 ;	On host: manta.ctleelab.ucsd.edu
-;	At date: Tue May 27 21:25:27 2025
+;	At date: Tue May 27 22:15:08 2025
 ;
 ;	Created by:
 ;	                     :-) GROMACS - gmx grompp, 2024.4 (-:
@@ -11,7 +11,7 @@
 ;	Data prefix:  /software/repo/gromacs/2024.4
 ;	Working dir:  /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/scripts
 ;	Command line:
-;	  gmx grompp -p /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/minimization/system.top -f /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps/step6.7_equilibration.mdp -c /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration5.gro -r /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration5.gro -o /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration6.tpr -t /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration5.cpt -maxwarn 1
+;	  gmx grompp -p /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/minimization/system.top -f /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps/step7.2_production.mdp -c /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration6.gro -o /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/prod/production1.tpr -t /scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/equil/equilibration6.cpt
 
 ; VARIOUS PREPROCESSING OPTIONS
 ; Preprocessor information: use cpp syntax.
@@ -25,7 +25,7 @@ integrator               = md
 ; Start time and timestep in ps
 tinit                    = 0.0
 dt                       = 0.020
-nsteps                   = 1000000
+nsteps                   = 50000000
 ; For exact run continuation or redoing part of a run
 init-step                = 0
 ; Part index is updated automatically on checkpointing (keeps files separate)
@@ -63,16 +63,16 @@ rtpi                     = 0.05
 
 ; OUTPUT CONTROL OPTIONS
 ; Output frequency for coords (x), velocities (v) and forces (f)
-nstxout                  = 0
-nstvout                  = 0
-nstfout                  = 0
+nstxout                  = 25000
+nstvout                  = 25000
+nstfout                  = 25000
 ; Output frequency for energies to log file and energy file
-nstlog                   = 1000
+nstlog                   = 25000
 nstcalcenergy            = 100
-nstenergy                = 1000
+nstenergy                = 25000
 ; Output frequency and precision for .xtc file
-nstxout-compressed       = 1000
-compressed-x-precision   = 100
+nstxout-compressed       = 0
+compressed-x-precision   = 1000
 ; This selects the subset of atoms for the compressed
 ; trajectory file. You can select multiple groups. By
 ; default, all atoms will be written.
@@ -84,7 +84,7 @@ energygrps               =
 ; cut-off scheme (Verlet: particle based cut-offs)
 cutoff-scheme            = Verlet
 ; nblist update frequency
-nstlist                  = 20
+nstlist                  = 40
 ; Periodic boundary conditions: xyz, no, xy
 pbc                      = xyz
 periodic-molecules       = no
@@ -147,11 +147,11 @@ tc-grps                  = system
 tau_t                    = 1.0
 ref_t                    = 303.0
 ; pressure coupling     
-Pcoupl                   = berendsen
+Pcoupl                   = Parrinello-rahman
 Pcoupltype               = semiisotropic
 nstpcouple               = -1
 ; Time constant (ps), compressibility (1/bar) and reference P (bar)
-tau_p                    = 5.0
+tau_p                    = 12.0
 compressibility          = 3e-4 3e-4
 ref_p                    = 1.0  1.0
 ; Scaling of reference coordinates, No, All or COM
@@ -175,7 +175,7 @@ annealing-temp           =
 ; GENERATE VELOCITIES FOR STARTUP RUN
 gen_vel                  = no
 gen-temp                 = 300
-gen-seed                 = -445155377
+gen-seed                 = -1124598345
 
 ; OPTIONS FOR BONDS    
 constraints              = none

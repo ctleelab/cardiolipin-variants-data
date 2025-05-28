@@ -1,4 +1,4 @@
-#!/bin/csh  -e
+#!/bin/bash
 
 set -e
 export GMX_GPU_DD_COMMS=1
@@ -6,13 +6,13 @@ export GMX_FORCE_UPDATE_DEFAULT_GPU=1
 
 GPU_ID=$1
 GPU_ID=$(( GPU_ID % 2))
-NT= 32
+NT=32
 OFFSET=$(( $1 * NT ))
 
 #sets the base path
 MDP_BASE="/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps"
 
-OUTPUT_DIR="/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/system1_CDL/prod"
+OUTPUT_DIR="/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems/system1_CDL/prod"
 
 echo "Enter your minimization path:"
 read minimization 
@@ -21,6 +21,10 @@ echo "$minimization"
 echo "Enter your equilibration path:"
 read equil
 echo "$equil"
+
+echo "Enter your production path:"
+read prod
+echo "$prod"
 
 #set EXTEND_TIME=1000000
 
