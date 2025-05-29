@@ -29,7 +29,7 @@
   7 C1   1     CL12    C3A1  7    0.0
   8 C1   1     CL12    C4A1  8    0.0
   9 C1   1     CL12    C1B1 10    0.0 ; aliphatic tail B1
- 10 C1   1     CL12    D2B1 11    0.0 ; changed for sat
+ 10 C1   1     CL12    C2B1 11    0.0 ; changed for sat
  11 C1   1     CL12    C3B1 12    0.0
  12 C1   1     CL12    C4B1 13    0.0
  13 Q5   1     CL12    PO42 15   -1.0 ; second phosphatidyl group
@@ -57,7 +57,7 @@
   7  8 	b_C1_C1_end
   4  9 	b_GL_C1_glyc_5long
   9 10 	b_C1_C1_mid_5long    ; changed for sat
- 10 11   b_C1_C1_mid         ; changed for sat
+ 10 11  b_C1_C1_mid         ; changed for sat
  11 12 	b_C1_C1_end
  13 14  b_PO4_GL_def 
  13 15 	b_PO4_GL_def_long
