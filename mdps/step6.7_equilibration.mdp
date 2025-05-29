@@ -1,9 +1,8 @@
 ;no force imposed on lipid bilayer
-;nsteps still needs to be adjusted
 integrator               = md
 tinit                    = 0.0
 dt                       = 0.020
-nsteps                   = 1000000 ;determined by looking at where equil5 approached a steady state for area per lipid
+nsteps                   = 1000000 ;determined by looking at where equil5 approached a steady state for area per lipid 20,000ps
 
 nstlog                   = 1000 
 nstenergy                = 1000
