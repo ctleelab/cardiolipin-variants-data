@@ -27,24 +27,24 @@ echo "$equil"
 #first equilibration 
 #maxwarn set at 1 to allow Berendsen barostat to be used
 #no -cpt file to load in grompp because this is the first equilibration step
-#gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.2_equilibration.mdp" -c "${minimization}/minimization1.gro" -r "${minimization}/minimization1.gro" -o "${equil}/equilibration1.tpr" -maxwarn 1
-#gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration1"
+gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.2_equilibration.mdp" -c "${minimization}/minimization1.gro" -r "${minimization}/minimization1.gro" -o "${equil}/equilibration1.tpr" -maxwarn 1
+gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration1"
 
 #second equilibration 
-#gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.3_equilibration.mdp" -c "${equil}/equilibration1.gro" -r "${equil}/equilibration1.gro" -o "${equil}/equilibration2.tpr" -t "${equil}/equilibration1.cpt" -maxwarn 1
-#gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration2"  
+gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.3_equilibration.mdp" -c "${equil}/equilibration1.gro" -r "${equil}/equilibration1.gro" -o "${equil}/equilibration2.tpr" -t "${equil}/equilibration1.cpt" -maxwarn 1
+gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration2"  
 
 #third equilibration
-#gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.4_equilibration.mdp" -c "${equil}/equilibration2.gro" -r "${equil}/equilibration2.gro" -o "${equil}/equilibration3.tpr"  -t "${equil}/equilibration2.cpt" -maxwarn 1
-#gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration3" 
+gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.4_equilibration.mdp" -c "${equil}/equilibration2.gro" -r "${equil}/equilibration2.gro" -o "${equil}/equilibration3.tpr"  -t "${equil}/equilibration2.cpt" -maxwarn 1
+gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration3" 
 
 #fourth equilibration 
-#gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.5_equilibration.mdp" -c "${equil}/equilibration3.gro" -r "${equil}/equilibration3.gro" -o "${equil}/equilibration4.tpr" -t "${equil}/equilibration3.cpt" -maxwarn 1
-#gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration4"  
+gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.5_equilibration.mdp" -c "${equil}/equilibration3.gro" -r "${equil}/equilibration3.gro" -o "${equil}/equilibration4.tpr" -t "${equil}/equilibration3.cpt" -maxwarn 1
+gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration4"  
 
 #fifth equilibration
-#gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.6_equilibration.mdp" -c "${equil}/equilibration4.gro" -r "${equil}/equilibration4.gro" -o "${equil}/equilibration5.tpr" -t "${equil}/equilibration4.cpt" -maxwarn 1
-#gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration5" 
+gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.6_equilibration.mdp" -c "${equil}/equilibration4.gro" -r "${equil}/equilibration4.gro" -o "${equil}/equilibration5.tpr" -t "${equil}/equilibration4.cpt" -maxwarn 1
+gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration5" 
 
 #sixth equilibration 
 #no force imposed on lipids 
