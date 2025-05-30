@@ -1,0 +1,14 @@
+#include "martini_v3.0.0.itp"
+#include "martini_v3.0.0_ffbonded_v2_openbeta.itp"
+#include "martini_v3.0.0_ions_v1.itp"
+#include "martini_v3.0.0_phospholipids_PG_v2_openbeta.itp"
+#include "martini_v3.0.0_solvents_v1.itp"
+
+;including CDL topology files
+#include "martini_v3.0.0_phospholipids_CDL_v2_openbeta.itp"
+#include "martini_v3.0.0_phospholipids_MCL_v2_openbeta.itp"
+#include "martini_v3.0.0_phospholipids_SCL1234_v2_openbeta.itp"
+#include "martini_v3.0.0_phospholipids_SCLc1_v2_openbeta.itp"
+#include "martini_v3.0.0_phospholipids_SCLc3_v2_openbeta.itp"
+#include "martini_v3.0.0_phospholipids_SCLc13_v2_openbeta.itp"
+#include "martini_v3.0.0_phospholipids_SCLc123_v2_openbeta.itp"

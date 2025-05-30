@@ -210,7 +210,8 @@
 #ifdef BILAYER_LIPIDHEAD_FC
     [ position_restraints ]
     ;to fix Z postion of head grop in bilayer simulation
-      2     1.0      0.0      0.0     BILAYER_LIPIDHEAD_FC
+    ;atom  type    x        y          z 
+      2     1     0.0      0.0     BILAYER_LIPIDHEAD_FC
 #endif
 
 

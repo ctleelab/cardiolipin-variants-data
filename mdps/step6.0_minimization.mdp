@@ -1,6 +1,6 @@
 ; soft core minimization
 
-define                   = -DFLEXIBLE
+;define                   = -DFLEXIBLE
 integrator               = steep
 tinit                    = 0.0
 nsteps                   = 1000   
@@ -16,7 +16,7 @@ pbc                      = xyz
 ;verlet-buffer-tolerance  = 0.005
 ; OVERRIDE for some systems initially
 verlet-buffer-tolerance  = -1
-rlist                   = 1.4
+rlist                   = 1.6
 
 epsilon_r                = 15
 coulombtype              = reaction-field
