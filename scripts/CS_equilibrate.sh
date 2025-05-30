@@ -39,8 +39,9 @@ echo "$equil"
 #gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration3" 
 
 #fourth equilibration 
-#gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.5_equilibration.mdp" -c "${equil}/equilibration3.gro" -r "${equil}/equilibration3.gro" -o "${equil}/equilibration4.tpr" -t "${equil}/equilibration3.cpt" -maxwarn 1
-#gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration4"  
+gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.5_equilibration.mdp" -c "${equil}/equilibration3.gro" -r "${equil}/equilibration3.gro" -o "${equil}/equilibration4.tpr" -t "${equil}/equilibration3.cpt" -maxwarn 1
+gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm "${equil}/equilibration4"  
+
 
 #fifth equilibration
 #gmx grompp -p "${minimization}/system.top" -f "${MDP_BASE}/step6.6_equilibration.mdp" -c "${equil}/equilibration4.gro" -r "${equil}/equilibration4.gro" -o "${equil}/equilibration5.tpr" -t "${equil}/equilibration4.cpt" -maxwarn 1
