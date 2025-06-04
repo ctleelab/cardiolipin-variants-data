@@ -10,7 +10,7 @@
 
 
 ;;;;; 
-;;;;; Tetraoleoyl cardiolipin fully saturated chain2
+;;;;; Tetraoleoyl cardiolipin fully saturated chain 2 and 4
 ;;;;; POCL
 ;;;;; 
 
@@ -36,11 +36,11 @@
  14 SN4a 1     POCL    GL12 16    0.0 ; second glycerol group
  15 SN4a 1     POCL    GL22 17    0.0
  16 C1   1     POCL    C1A2 18    0.0 ; aliphatic tail A2
- 17 C1   1     POCL    C2A2 19    0.0 ; changed for sat
+ 17 C4h  1     POCL    D2A2 19    0.0 ; unsaturated
  18 C1   1     POCL    C3A2 20    0.0
  19 C1   1     POCL    C4A2 21    0.0
  20 C1   1     POCL    C1B2 23    0.0 ; aliphatic tail B2
- 21 C4h  1     POCL    D2B2 24    0.0 ; unsaturated
+ 21 C1   1     POCL    C2B2 24    0.0 ; changed for sat
  22 C1   1     POCL    C3B2 25    0.0
  23 C1   1     POCL    C4B2 26    0.0
 
@@ -63,12 +63,12 @@
  13 15 	b_PO4_GL_def_long
  14 15  b_GL_GL_glyc
  14 16  b_GL_C1_glyc_5long
- 16 17  b_C1_C1_mid_5long   ;changed for sat
- 17 18  b_C1_C1_mid         ;changed for sat
+ 16 17  b_C1_C4_mid_5long   ; unsaturated
+ 17 18  b_C4_C1_mid         ; unsaturated
  18 19  b_C1_C1_end
  15 20  b_GL_C1_glyc_5long
- 20 21  b_C1_C4_mid_5long   ; unsaturated
- 21 22  b_C4_C1_mid         ; unsaturated
+ 20 21  b_C1_C1_mid_5long  ;changed for sat
+ 21 22  b_C1_C1_mid        ;changed for sat
  22 23  b_C1_C1_end
 
 [ angles ]
@@ -82,18 +82,18 @@
   3  5  6  a_GL_C1_C4_glyc  ; unsaturated
   5  6  7  a_C1_C4_C1_def   ; unsaturated
   6  7  8  a_C4_C1_C1_def   ; unsaturated
-  4  9 10  a_GL_C1_C1_glyc  ;changed for sat
-  9 10 11  a_C1_C1_C1_def   ;changed for sat
- 10 11 12  a_C1_C1_C1_def   ;changed for sat
+  4  9 10  a_GL_C1_C1_glyc  ; changed for sat
+  9 10 11  a_C1_C1_C1_def   ; changed for sat
+ 10 11 12  a_C1_C1_C1_def   ; changed for sat
  13 14 16  a_PO4_GL_C_def
  15 14 16  a_GL_GL_C_glyc
  14 15 20  a_GL_GL_C_glyc
- 14 16 17  a_GL_C1_C1_glyc  ;changed for sat
- 16 17 18  a_C1_C1_C1_def   ;changed for sat
- 17 18 19  a_C1_C1_C1_def   ;changed for sat
- 15 20 21  a_GL_C1_C4_glyc  ; unsaturated
- 20 21 22  a_C1_C4_C1_def   ; unsaturated
- 21 22 23  a_C4_C1_C1_def   ; unsaturated
+ 14 16 17  a_GL_C1_C4_glyc  ; unsaturated
+ 16 17 18  a_C1_C4_C1_def   ; unsaturated
+ 17 18 19  a_C4_C1_C1_def   ; unsaturated
+ 15 20 21  a_GL_C1_C1_glyc  ; changed for sat
+ 20 21 22  a_C1_C1_C1_def   ; changed for sat
+ 21 22 23  a_C1_C1_C1_def   ; changed for sat
 
 #ifdef BILAYER_LIPIDHEAD_FC
     [ position_restraints ]
