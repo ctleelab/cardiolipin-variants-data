@@ -1,7 +1,7 @@
 
 from pathlib import Path
 
-
+#list
 simulations = [
     1,
     2,
@@ -10,31 +10,45 @@ simulations = [
     5,
     6,
     7,
+    8,
+    9,
+    10,
 ]
 
+#dictionary
 system_compositions = {
     1: {
-        "CDL": 100,
+        "TOCL": 100,
     },
     2: {
-        "MCL": 100,
+        "MLCL": 100,
     },
     3: {
-        "SCLc1": 100,
+        "CL10": 100,
     },
     4: {
-        "SCLc3": 100,
+        "CL01": 100,
     },
     5: {
-        "SCLc13": 100,
+        "POCL": 100,
     },
     6: {
-        "SCLc123": 100,
+        "CL02": 100,
     },
     7: {
-        "SCLc1234": 100,
+        "CL11": 100,
     },
+    8: {
+        "CL12": 100,
+    },
+    9: {
+        "CL21": 100,
+    },
+    10: {
+        "CL22": 100,
+    }
 }
 
-sim_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems")
-membrane_sel = "resname CDL MCL SCLc1 SCLc3 SCLc13 SCL123 SCLc1234"
+sim_path = Path("/scratch/kvenkatr/")
+membrane_sel = "resname TOCL MLCL CL10 CL01 POCL CL02 CL11 CL12 CL21 CL22"
+
