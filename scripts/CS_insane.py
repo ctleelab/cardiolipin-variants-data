@@ -53,6 +53,9 @@ for sims, compositions in util.system_compositions.items():
     for line in lines:
         if line.strip().startswith('#include "martini.itp"'):
             new_lines.append(f'#include "{martini_itp_dir}martini.itp"\n')
+        else:
+            new_lines.append(line)  # Keep all other lines unchanged
+
 
     # Write back the modified .top file
     with open(output_top, 'w') as f:
