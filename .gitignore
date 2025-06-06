@@ -1,6 +1,8 @@
 to-delete/
 system1/
 __pycache__/
+systems-initial/
+systems/
 *.xtc
 *.trr
 *.edr
