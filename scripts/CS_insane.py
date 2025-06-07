@@ -14,7 +14,7 @@ base_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-va
 #create a for loop takes the component system compositions and iterates through the dictionary 
 
 # #stating completed systems
-completed_systems = [1]
+completed_systems = [5,6,7,8,9,10]
 
 #items because system compositions are a dictionary
 for sims, compositions in util.system_compositions.items():
@@ -27,14 +27,19 @@ for sims, compositions in util.system_compositions.items():
     folder_path = base_path/folder_name
     folder_path.mkdir(exist_ok=True)
     
-    #turn the compositions into a string for insane TOCL:100 
+    #turn the compositions into a string for insane to properly run TOCL:100 
     for k, v in compositions.items():
         compositions_str = f"{k}:{v}"
     
-    #write gro and top files to the created folder
+    #write gro and top files to the created folder with no neutralization
     output_gro = folder_path / f"system-{sims}-40nm.gro"
-    output_top = folder_path / f"system-{sims}-40nm.top"
+    output_top = folder_path / f"system.top"
     output_tpr = folder_path / f"system-{sims}-40nm.tpr"
+
+
+    #write gro and top files to the created folder with neutralization
+    #this naming need to match the CS_minimization.sh script
+    neutral_gro = folder_path / f"inital.gro"
 
     #run insane function for large box 
     insane_run = f"insane -x 40 -y 40 -z 25 -sol W -o {output_gro} -l {compositions_str} -p {output_top}"
@@ -63,10 +68,16 @@ for sims, compositions in util.system_compositions.items():
 
 
     #create a tpr file with step6.0_minimization.mdp in order to neutralize the membrane 
-    neutralize_run = f"gmx grompp -f ../mdps/step6.0_minimization.mdp -c {output_gro} -p {output_top} -o {output_tpr}" 
+    initial_run = f"gmx grompp -f ../mdps/step6.0_minimization.mdp -c {output_gro} -p {output_top} -o {output_tpr}" 
 
-    subprocess.run(neutralize_run, shell=True, check=True)
+    
+    subprocess.run(initial_run, shell=True, check=True)
 
+    #neutralize the membrane with NaCl
+    neutralize_run = f"gmx genion -s {output_tpr} -o {neutral_gro} -p {output_top} -neutral -conc .15"
+
+    #input ensures that Waters is replaced by Na and Cl ions
+    subprocess.run(neutralize_run, shell = True, check = True, input = 'W\n', text = True)
 
 
     
