@@ -81,32 +81,3 @@ for sims, compositions in util.system_compositions.items():
 
 
     
-
-
-  
-
-
-
-    
-    
-    
-
-
-    
-
-
-
-
-
-#first create initial large membrane with insane 
-
-
-
-
-
-
-#insane function
-
-#dimensions
-#composition
-#naming 
