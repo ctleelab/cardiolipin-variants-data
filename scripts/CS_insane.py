@@ -39,7 +39,7 @@ for sims, compositions in util.system_compositions.items():
 
     #write gro and top files to the created folder with neutralization
     #this naming need to match the CS_minimization.sh script
-    neutral_gro = folder_path / f"inital.gro"
+    neutral_gro = folder_path / f"initial.gro"
 
     #run insane function for large box 
     insane_run = f"insane -x 40 -y 40 -z 25 -sol W -o {output_gro} -l {compositions_str} -p {output_top}"
