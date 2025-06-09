@@ -14,12 +14,12 @@ base_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-va
 #create a for loop takes the component system compositions and iterates through the dictionary 
 
 # #stating completed systems
-completed_systems = [5,6,7,8,9,10]
+#completed_systems = [3]
 
 #items because system compositions are a dictionary
-for sims, compositions in util.system_compositions.items():
-    if sims not in completed_systems:
-        continue 
+#for sims, compositions in util.system_compositions.items():
+    #if sims not in completed_systems:
+     #   continue 
     
     #create a folder for each system in the systems-auto folder
     folder_name = f"system-{sims}"
