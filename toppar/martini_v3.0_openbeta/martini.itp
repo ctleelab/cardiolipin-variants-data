@@ -12,6 +12,6 @@
 #include "martini_v3.0.0_phospholipids_CL10_v2_openbeta.itp"
 #include "martini_v3.0.0_phospholipids_CL11_v2_openbeta.itp"
 #include "martini_v3.0.0_phospholipids_CL12_v2_openbeta.itp"
-#include "martini_v3.0.0_phospholipids_CL20_v2_openbeta.itp"
+#include "martini_v3.0.0_phospholipids_POCL_v2_openbeta.itp"
 #include "martini_v3.0.0_phospholipids_CL21_v2_openbeta.itp"
 #include "martini_v3.0.0_phospholipids_CL22_v2_openbeta.itp"
