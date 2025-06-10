@@ -28,6 +28,8 @@ for sys in systems:
     top_file = system_path / "system.top"
     tpr_file = system_path / f"minimization{minimization_number}.tpr"
     mdp_file_min1 = mdp_path / f"step{minimization_number}_minimization.mdp"
+
+
     output_file_min1 = system_path / f"minimization{minimization_number}"
 
     try:
@@ -42,6 +44,9 @@ for sys in systems:
         # Run the second minimization step if there is no error
         minimization_number += 0.1
         mdp_file_min2 = mdp_path / f"step{minimization_number}_minimization.mdp"
+
+       
+
         gro_file_min1 = system_path / f"minimization6.0.gro"
         output_file_min2 = system_path / f"minimization{minimization_number}"
         tpr_file_min2 = system_path / f"minimization{minimization_number}.tpr"
