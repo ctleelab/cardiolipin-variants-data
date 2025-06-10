@@ -4,6 +4,7 @@ __pycache__/
 systems-initial/
 systems/
 scripts/*.mdp
+martini3-files/
 *.xtc
 *.trr
 *.edr
