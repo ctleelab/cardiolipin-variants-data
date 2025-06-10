@@ -1,21 +1,26 @@
+#load in the systems that has base paths 
+import CS_util as util
+from CS_util import base_path
+
 import subprocess 
+
 from pathlib import Path
 
-# Load base directory
-base_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems-initial")
 
 # Load minimization path 
 minimization_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps")
 
-# Set the number of the system to 1 outside of the loop
-system_number = 1
+#systems 
+systems = [1,2,3,4,5,6,7,8,9,10]
 
-while system_number <= 10:
+
+for sys in systems: 
     # Reset the minimization number, needs to start at 6.0 for each system
     minimization_number = 6.0 
     # Define system folder and path    
-    system_folder = f"system-{system_number}"
-    system_path = base_path / system_folder 
+    system_folder = f"system-{sys}"
+    system_path = base_path / system_folder
+    test_folder = system_path/ f"test"
     
     # Define files 
     gro_file = system_path / "initial.gro"
@@ -49,12 +54,10 @@ while system_number <= 10:
         subprocess.run(minimize2_run, shell=True, check=True)
 
     except subprocess.CalledProcessError as e:
-        print(f"Error occurred in system {system_number} during minimization step {minimization_number}. Continuing to next system.")
+        print(f"Error occurred in system {sys} during minimization step {minimization_number}. Continuing to next system.")
         # Save the error to a text file
         error_file = system_path / "minimization_error.txt"
         with open(error_file, "w") as f:
-            f.write(f"Error occurred in system {system_number} during minimization step {minimization_number}.\n")
-    
-    # Move to the next system
-    system_number += 1
+            f.write(f"Error occurred in system {sys} during minimization step {minimization_number}.\n")
+
 
