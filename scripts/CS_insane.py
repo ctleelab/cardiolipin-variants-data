@@ -17,7 +17,7 @@ base_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-va
 #completed_systems = [3]
 
 #items because system compositions are a dictionary
-#for sims, compositions in util.system_compositions.items():
+for sims, compositions in util.system_compositions.items():
     #if sims not in completed_systems:
      #   continue 
     
