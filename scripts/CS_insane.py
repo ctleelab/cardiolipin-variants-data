@@ -12,16 +12,24 @@ import subprocess
 #goal loop through each system composition in CS_util 
 #create a for loop takes the component system compositions and iterates through the dictionary 
 
+#defining script directory
+#_file_ is the path where the python script is currently being exectuted
+#.resolve gives you the absolute path 
+#.parent takes you to the directory where the script is contained 
+script_dir = Path(__file__).resolve().parent
+#goes up one folder from the parent, and then into martini3-files
+martini_itp_dir = script_dir.parent / "martini3-files"
+
 # #stating completed systems
-#completed_systems = [3]
+completed_systems = [3]
 
 #items because system compositions are a dictionary
 for sims, compositions in util.system_compositions.items():
-    #if sims not in completed_systems:
-     #   continue 
+    if sims not in completed_systems:
+       continue 
     
     #create a folder for each system in the systems-auto folder
-    folder_name = f"system-{sims}"
+    folder_name = f"system-11"
     #coverts the folder name which is a string to a Path object 
     folder_path = base_path/folder_name
     folder_path.mkdir(exist_ok=True)
@@ -50,13 +58,12 @@ for sims, compositions in util.system_compositions.items():
 
 
     #rewrite the phrase #include "martini.itp" with #include "/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/toppar/martini_v3.0_openbeta/martini.itp"
-    martini_itp_dir = "/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/toppar/martini_v3.0_openbeta/"
     with open(output_top, 'r') as file:
         lines = file.readlines()
     new_lines = []
     for line in lines:
         if line.strip().startswith('#include "martini.itp"'):
-            new_lines.append(f'#include "{martini_itp_dir}martini.itp"\n')
+            new_lines.append(f'#include "{martini_itp_dir}/martini.itp"\n')
         else:
             new_lines.append(line)  # Keep all other lines unchanged
 
