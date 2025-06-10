@@ -7,8 +7,9 @@ import subprocess
 from pathlib import Path
 
 
-# Load minimization path 
-minimization_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps")
+#setting paths
+script_dir = Path(__file__).resolve().parent
+mdp_path = Path(script_dir.parent /"mdps") 
 
 #systems 
 systems = [1,2,3,4,5,6,7,8,9,10]
@@ -26,7 +27,7 @@ for sys in systems:
     gro_file = system_path / "initial.gro"
     top_file = system_path / "system.top"
     tpr_file = system_path / f"minimization{minimization_number}.tpr"
-    mdp_file_min1 = minimization_path / f"step{minimization_number}_minimization.mdp"
+    mdp_file_min1 = mdp_path / f"step{minimization_number}_minimization.mdp"
     output_file_min1 = system_path / f"minimization{minimization_number}"
 
     try:
@@ -40,7 +41,7 @@ for sys in systems:
 
         # Run the second minimization step if there is no error
         minimization_number += 0.1
-        mdp_file_min2 = minimization_path / f"step{minimization_number}_minimization.mdp"
+        mdp_file_min2 = mdp_path / f"step{minimization_number}_minimization.mdp"
         gro_file_min1 = system_path / f"minimization6.0.gro"
         output_file_min2 = system_path / f"minimization{minimization_number}"
         tpr_file_min2 = system_path / f"minimization{minimization_number}.tpr"

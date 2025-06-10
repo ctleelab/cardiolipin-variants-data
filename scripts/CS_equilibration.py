@@ -6,18 +6,19 @@
 #import libraries
 import subprocess
 from pathlib import Path 
+import CS_util as util
+from CS_util import base_path
 
 
-#setting path
-base_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems-initial")
-minimization_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps")
+#setting paths
+script_dir = Path(__file__).resolve().parent
+mdp_path = Path(script_dir.parent /"mdps") 
 
 
-#set system_number to 1 outside of the loop
-system_number = 2
+systems = [1,2,3,4,5,6,7,8,9,10]
 
-while system_number <= 9:
-    system_folder = f"system-{system_number}"
+for sys in systems:
+    system_folder = f"system-{sys}"
     system_path = base_path / system_folder
         
     #create folder and path for equilibration
@@ -30,7 +31,7 @@ while system_number <= 9:
     while equilibration_number <= 6.7:
         # Define files 
         system_top = system_path/ f"system.top"
-        equil_mdp = minimization_path / f"step{equilibration_number}_equilibration.mdp"
+        equil_mdp = mdp_path / f"step{equilibration_number}_equilibration.mdp"
         tpr_file = equilibration_path / f"equilibration{equilibration_number}.tpr"
         output_file_equil = equilibration_path / f"equilibration{equilibration_number}"
         if equilibration_number == 6.2: 
@@ -49,7 +50,7 @@ while system_number <= 9:
         #runs 6.3 and above equilibration step 
         if equilibration_number < 6.7: 
             #re-define files 
-            equil_mdp = minimization_path / f"step{equilibration_number}_equilibration.mdp"
+            equil_mdp = mdp_path / f"step{equilibration_number}_equilibration.mdp"
             tpr_file = equilibration_path / f"equilibration{equilibration_number}.tpr"
             output_file_equil = equilibration_path / f"equilibration{equilibration_number}"
             previous_equilibration_number = round(equilibration_number - 0.1,1) 
@@ -70,7 +71,7 @@ while system_number <= 9:
 
         if equilibration_number == 6.7: 
             #re-define files 
-            equil_mdp = minimization_path / f"step{equilibration_number}_equilibration.mdp"
+            equil_mdp = mdp_path / f"step{equilibration_number}_equilibration.mdp"
             tpr_file = equilibration_path / f"equilibration{equilibration_number}.tpr"
             output_file_equil = equilibration_path / f"equilibration{equilibration_number}"
             previous_equilibration_number = round(equilibration_number - 0.1,1) 
@@ -88,8 +89,6 @@ while system_number <= 9:
             gro = equilibration_path/ f"equilibration{equilibration_number}"
 
             equilibration_number = round(equilibration_number + 0.1,1) 
-
-            system_number += 1
             
     
         
