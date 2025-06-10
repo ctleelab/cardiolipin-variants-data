@@ -49,6 +49,8 @@ system_compositions = {
     }
 }
 
-sim_path = Path("/scratch/kvenkatr/")
+# Load base directory
+base_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems-initial")
+
 membrane_sel = "resname TOCL MLCL CL10 CL01 POCL CL02 CL11 CL12 CL21 CL22"
 
