@@ -27,7 +27,6 @@ martini_itp_dir = script_dir.parent / "martini3-files"
 for sims, compositions in util.system_compositions.items():
    # if sims not in completed_systems:
        #continue 
-    
     #create a folder for each system in the systems-auto folder
     folder_name = f"system-11"
     #coverts the folder name which is a string to a Path object 
