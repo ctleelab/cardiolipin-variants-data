@@ -1,13 +1,12 @@
 #load in the systems 
 import CS_util as util
+from CS_util import base_path
 
 #create a folder
 from pathlib import Path
 
 #helps run bash commands within python 
 import subprocess 
-
-base_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems-initial")
 
 
 #goal loop through each system composition in CS_util 
