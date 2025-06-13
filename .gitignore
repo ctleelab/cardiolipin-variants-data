@@ -5,6 +5,7 @@ systems-initial/
 systems/
 mdout.mdp
 martini3-files/
+analysis/
 *.xtc
 *.trr
 *.edr
