@@ -18,7 +18,7 @@ mdp_path = Path(script_dir.parent /"mdps")
 systems = [1,2,3,4,5,6,7,8,9,10]
 
 for sys in systems:
-    system_folder = f"system-{sys}"
+    system_folder = f"system{sys}"
     system_path = base_path / system_folder
         
     #create folder and path for equilibration

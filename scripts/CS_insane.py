@@ -29,7 +29,7 @@ for sims, compositions in util.system_compositions.items():
        #continue 
     
     #create a folder for each system in the systems-auto folder
-    folder_name = f"system-11"
+    folder_name = f"system{sims}"
     #coverts the folder name which is a string to a Path object 
     folder_path = base_path/folder_name
     folder_path.mkdir(exist_ok=True)
