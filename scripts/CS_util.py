@@ -49,8 +49,14 @@ system_compositions = {
     }
 }
 
-# Load base directory
+#Paths
 base_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems-initial")
 
-membrane_sel = "resname TOCL MLCL CL10 CL01 POCL CL02 CL11 CL12 CL21 CL22"
+analysis_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/analysis")
 
+sim_path = Path("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/systems")
+ 
+mdp_path = ("/scratch/casakurai/cardiolipin-variants-project/cardiolipin-variants-data/mdps")
+
+membrane_sel = "resname POCL TOCL MLCL CL10 CL01 POCL CL02 CL11 CL12 CL21 CL22"
+po4_sel = " name PO41 PO42 GLC "
