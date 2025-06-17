@@ -6,6 +6,7 @@ systems/
 mdout.mdp
 martini3-files/
 analysis/
+scripts/Figures
 *.xtc
 *.trr
 *.edr
@@ -15,3 +16,5 @@ analysis/
 *.cpt
 *.xvg
 *.png
+*.log
+*.pdf
