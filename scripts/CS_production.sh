@@ -6,7 +6,7 @@ export GMX_FORCE_UPDATE_DEFAULT_GPU=1
 
 GPU_ID=$1
 GPU_ID=$(( GPU_ID % 2))
-NT=32
+NT=64
 OFFSET=$(( $1 * NT ))
 
 #sets the base path
