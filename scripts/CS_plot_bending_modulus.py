@@ -30,6 +30,7 @@ from tqdm.contrib.concurrent import process_map
 
 # %aimport util
 import CS_util as util
+import functions as func
 #python script 
 from plot_helper import *
 
@@ -210,7 +211,7 @@ spectra_compute_override = False
 suffix = "_2nm"
 
 
-spectra_fd = util.analysis_path / 'system10-CL22' /("spectra" + suffix + ".pickle")
+spectra_fd = util.analysis_path / 'system5' /("spectra" + suffix + ".pickle")
 
 if spectra_fd.exists() and not spectra_compute_override:
     # LOAD SPECTRA PICKLE
@@ -233,26 +234,22 @@ else:
             bin_width=0.001,
         )
 
-    spectra = dict(map(compute_spectra, ['system10-CL22']))
+    spectra = dict(map(compute_spectra, ['system5']))
     
 
     # WRITE SPECTRA TO PICKLE
     with open(spectra_fd, "wb") as handle:
         pickle.dump(spectra, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
-# POPULATE q^4*h_q
-qfour_spectra = {}
-for sim in ['system10-CL22']:
-    qfour_spectra[sim] = np.power(spectra[sim][0], 4) * spectra[sim][1]
 
 
 # %% [markdown]
 # #### Timeseries of wavenumbers
 
 # %%
-########
-#plot1 #
-########
+#######################
+#plot1:Power Spectrum #
+#######################
 
 show_figs = False
 show_figs = False
@@ -260,15 +257,17 @@ curr_fig_path = Path("Figures/power_timeseries")
 curr_fig_path.mkdir(parents=True, exist_ok=True)
 
 ## PLOT HEIGHT POWER TIMESERIES
-for sim in ['system10-CL22']:
+for sim in ['system5']:
     for style, style_ext in plot_styles:
         with plt.style.context(style):
             fig, ax = plt.subplots(1, 1, figsize=(3, 3))  # sharex=True,
 
+            #sets the number of undualtory modes 1-4 (types of waves)
             for i in range(0, 4):
+                scale_factor = 1e7
                 ax.plot(
                     range(len(spectra[sim][1][:, i])),
-                    spectra[sim][1][:, i],
+                    spectra[sim][1][:, i]/ scale_factor,
                     linewidth= 1.5,
                     label=f"q{i}",
                 )
@@ -283,7 +282,7 @@ for sim in ['system10-CL22']:
 
             ax.set_xlabel(r"Frame")
             ax.set_ylabel(r"Power Spectrum $\langle|h_q|\rangle^2$ (nm$^{4}$)")
-            ax.set_title(r"100% system10 CL22")
+            ax.set_title(r"100% system5 POCL")
 
             ax.legend(loc="upper right")
 
@@ -292,7 +291,7 @@ for sim in ['system10-CL22']:
             save_fig(
                 fig,
                 curr_fig_path
-                / f"system10_CL22_100%_power_timeseries{style_ext}",
+                / f"system5_POCL_100%_power_timeseries{style_ext}",
             )
 
             if show_figs:
@@ -300,3 +299,201 @@ for sim in ['system10-CL22']:
 
             fig.clear()
             plt.close(fig)
+
+
+# %% [markdown]
+#########################################################
+##plot2:Statistical inefficiency of Fourier amplitudes ##
+#########################################################
+# #### tells you the correlation with certain box sizes (which are compressed frames)
+
+# POPULATE q^4*h_q
+qfour_spectra = {}
+for sim in ['system5']:
+    qfour_spectra[sim] = np.power(spectra[sim][0], 4) * spectra[sim][1]
+
+
+# %%
+show_figs = False
+curr_fig_path = Path("Figures/amplitude_si")
+curr_fig_path.mkdir(parents=True, exist_ok=True)
+
+## COMPUTE STATISTICAL INEFFICIENCY OF WAVE NUMBERS UP TO max_q
+max_q = 4
+#(start,stop,step)
+discards = np.arange(0, 60, 10)
+#blocks from 1 to 256 with steps of 1 
+blocks = np.arange(1, 2**8 + 1, 1)
+
+cmap = mpl.cm.get_cmap("viridis")
+
+for sim in ['system5']:
+    for q in range(0, max_q):
+        for style, style_ext in plot_styles:
+            with plt.style.context(style):
+                fig, ax = plt.subplots(1, 1, figsize=(3, 3))  # sharex=True,
+                #sets the colors for the length of discarded data
+                c = cmap(np.linspace(0, 1, len(discards)))
+
+                #data being inputted is qfour_spectra, of a particular simulation, and the data 
+                _, _, si = func.statistical_inefficiency(
+                    qfour_spectra[sim][:, q], blocks, discards
+                )
+
+                
+
+                for d, discard in enumerate(discards):
+                    ax.plot(
+                        blocks,
+                        si[d],
+                        color=c[d],
+                        linewidth= 1.5,
+                        label=f"{100-discard}%",
+                    )
+
+                ax.set_xlabel(r"Blocks")
+                ax.set_ylabel(r"Statistical inefficiency")
+                ax.set_title(
+                    f"system5_POCL_q4Hq{q}"
+                )
+                ax.set_ylim(0,100)
+                ax.legend(loc="upper left")
+                fig.tight_layout()
+
+                # # Shrink current axis by 20%
+                # box = ax.get_position()
+                # ax.set_position([box.x0, box.y0, box.width * 0.8, box.height])
+
+                # # Put a legend to the right of the current axis
+                # ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
+
+                save_fig(
+                    fig,
+                    curr_fig_path
+                    / f"system5_POCL_q4Hq{q}{style_ext}",
+                )
+
+                if show_figs:
+                    plt.show()
+                fig.clear()
+                plt.close(fig)
+ 
+
+
+
+# %% [markdown]
+# Conclude that the wavenumbers appear to equilibrate rapidly and we can keep the majority of the trajectory. Henceforth we will discard 10% from the beginning.
+
+# %% [markdown]
+# #### Block averaging of amplitudes
+
+# %% [markdown]
+# The correlation time of the squared standard error of the mean should follow such a trend:
+# $$\frac{\delta X^2_b}{\delta X^2_1} = \frac{1+c_t}{1-c_t} - \frac{2*c_t}{b} * \frac{1-c^b_t}{(1-c_t)^2}$$
+
+
+# %%
+# def correlation_time_sqrt(b, tau):
+#     ct = np.exp(-1 / tau)
+#     cb = np.exp(-b / tau)
+#     return np.sqrt((1 + ct) / (1 - ct) - (2 * ct) / b * (1 - cb) / np.power(1 - ct, 2))
+
+
+# def correlation_time(b, tau):
+#     ct = np.exp(-1 / tau)
+#     cb = np.exp(-b / tau)
+#     return (1 + ct) / (1 - ct) - (2 * ct) / b * (1 - cb) / np.power(1 - ct, 2)
+
+
+# # %%
+# # Discard first X% for all trajectories
+# discard = 10
+# max_q_dict = {}
+# blocks = np.arange(1, 2**9 + 1, 1)
+
+# block_var = {}
+# lp_block_sem = {}
+# block_mean = {}
+# for sim in ['system5']:
+#     max_q = sum(spectra[sim][0] < kc_low_q)
+
+#     max_q_dict[sim] = max_q
+
+#     block_mean[sim] = np.zeros((max_q, len(blocks)))
+#     block_var[sim] = np.zeros((max_q, len(blocks)))
+#     lp_block_sem[sim] = np.zeros((max_q, len(blocks)))
+
+#     low_q_data = qfour_spectra[sim][:, 0:max_q]
+#     # low_q_data = spectra[sim][1][:, 0:max_q]
+
+#     _, remainder = np.split(low_q_data, [int(discard / 100 * len(low_q_data))])
+
+#     block_mean[sim] = util.nd_block_average(
+#         remainder, axis=0, func=np.mean, blocks=blocks
+#     )
+#     block_var[sim] = util.nd_block_average(
+#         remainder, axis=0, func=partial(np.var, ddof=1), blocks=blocks
+#     )
+#     lp_block_sem[sim] = util.nd_block_average(
+#         remainder, axis=0, func=partial(stats.sem, ddof=1), blocks=blocks
+#     )
+
+
+# # %%
+# show_figs = False
+# curr_fig_path = Path("Figures/kc_block_error")
+# curr_fig_path.mkdir(parents=True, exist_ok=True)
+
+# corrected_mean_sem = {}
+
+# for sim in ['system5']:
+#     for style, style_ext in plot_styles:
+#         with plt.style.context(style):
+#             fig, ax = plt.subplots(1, 1, figsize=(3, 3))  # sharex=True,
+
+#             corrected_mean_sem[sim] = np.empty((2, max_q_dict[sim]))
+
+#             for q in range(0, max_q_dict[sim]):
+#                 # Mean with block size 1
+#                 corrected_mean_sem[sim][0, q] = block_mean[sim][q][0]
+#                 blocked_sem = lp_block_sem[sim][q]
+#                 popt, pcov = curve_fit(
+#                     correlation_time_sqrt, blocks, blocked_sem / blocked_sem[0]
+#                 )
+#                 corrected_mean_sem[sim][1, q] = blocked_sem[0] * np.sqrt(2 * popt[0])
+
+#                 ax.plot(
+#                     np.log2(blocks),
+#                     blocked_sem / blocked_sem[0],
+#                     linewidth=NORMAL_LINE,
+#                     label=f"q{q}",
+#                     color=sns.color_palette("colorblind")[q],
+#                     linestyle=":",
+#                 )
+
+#                 ax.plot(
+#                     np.log2(blocks),
+#                     [correlation_time_sqrt(block, popt) for block in blocks],
+#                     linewidth=NORMAL_LINE,
+#                     color=sns.color_palette("colorblind")[q],
+#                 )
+
+#             ax.set_xlabel(r"$log_2$(block)")
+#             ax.set_ylabel(r"$\delta X_b/\delta X_1$")
+#             ax.set_title(f"{util.sim_to_final_index[sim]}:{util.system_names[sim]}")
+#             ax.legend(loc="upper left")
+
+#             fig.tight_layout()
+
+#             save_fig(
+#                 fig,
+#                 curr_fig_path
+#                 / f"{util.sim_to_final_index[sim]}_block_error{style_ext}",
+#             )
+
+#             if show_figs:
+#                 plt.show()
+#             fig.clear()
+#             plt.close(fig)
+
+# np.save("corrected_mean_sem.npy", corrected_mean_sem)
