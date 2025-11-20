@@ -32,12 +32,13 @@ tau_t                    = 1.0
 ref_t                    = 303.0
 
 ; Pressure coupling:
-Pcoupl                   = Parrinello-rahman
+Pcoupl                   = c-rescale
 Pcoupltype               = semiisotropic
-tau_p                    = 12.0
-compressibility          = 3e-4 3e-4
-ref_p                    = 1.0  1.0
+tau_p                    = 4.0
+compressibility          = 3e-4             
+ref_p                    = 1.0       
 
 ; GENERATE VELOCITIES FOR STARTUP RUN:
 gen_vel                  = no
+
 refcoord_scaling         = all

@@ -1,0 +1,25 @@
+; First minimization
+
+integrator               = steep
+tinit                    = 0.0
+nsteps                   = 1000   
+
+nstlog                   = 100
+nstenergy                = 100
+nstxout-compressed       = 1000
+compressed-x-precision   = 100
+
+cutoff-scheme            = Verlet
+nstlist                  = 20
+pbc                      = xyz
+
+; Softcore minimization 
+verlet-buffer-tolerance  = -1
+rlist                    = 1.6
+
+epsilon_r                = 15
+coulombtype              = reaction-field
+rcoulomb                 = 1.1
+vdw_type                 = cutoff
+vdw-modifier             = Potential-shift-verlet
+rvdw                     = 1.1

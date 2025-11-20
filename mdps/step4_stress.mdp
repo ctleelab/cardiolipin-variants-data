@@ -1,15 +1,18 @@
-;define                   = -DFLEXIBLE
-integrator               = steep
+integrator               = md
 tinit                    = 0.0
-nsteps                   = 1000
+dt                       = 0.020
+nsteps                   = 5000000  ; 100 ns 
 
-nstlog                   = 100
-nstenergy                = 100
-nstxout-compressed       = 1000
-compressed-x-precision   = 100
+nstxout                  = 0
+nstvout                  = 0
+nstfout                  = 0
+nstlog                   = 0
+nstenergy                = 0
+nstxout-compressed       = 0    ; skip writing xtc
 
 cutoff-scheme            = Verlet
-nstlist                  = 20
+nstlist                  = 40
+
 ns_type                  = grid
 pbc                      = xyz
 verlet-buffer-tolerance  = 0.005
@@ -23,19 +26,17 @@ rvdw                     = 1.1
 
 tcoupl                   = v-rescale
 tc-grps                  = system
-tau_t                    = 1.0 
+tau_t                    = 1.0
 ref_t                    = 303.0
 
 ; Pressure coupling:
-Pcoupl                   = berendsen
+Pcoupl                   = c-rescale
 Pcoupltype               = semiisotropic
-tau_p                    = 5.0
-compressibility          = 3e-4 3e-4
-ref_p                    = 1.0  1.0
+tau_p                    = 4.0
+compressibility          = 3e-4             
+ref_p                    = 1.0       
 
 ; GENERATE VELOCITIES FOR STARTUP RUN:
-gen_vel                  = yes
-gen_temp                 = 303.15
-gen_seed                 = 9122269091
+gen_vel                  = no
 
 refcoord_scaling         = all
