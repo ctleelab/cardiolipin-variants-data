@@ -11,3 +11,6 @@ systems/
 *.cpt
 *.xvg
 *.png
+# pixi environments
+.pixi/*
+!.pixi/config.toml
