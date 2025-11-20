@@ -23,7 +23,7 @@ Inside pixi environment, [ pypi_dependencies ] from pixi.toml are available
 
 Include new dependencies (for example: matplotlib):
 ```bash
-pixi add matplotlip
+pixi add matplotlib
 pixi install
  ```
 
