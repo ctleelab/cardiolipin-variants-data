@@ -21,13 +21,12 @@ script_dir = Path(__file__).resolve().parent
 martini_itp_dir = script_dir.parent / "martini3-files"
 
 # #stating completed systems
-completed_systems = [3]
+#completed_systems = [3]
 
 #items because system compositions are a dictionary
 for sims, compositions in util.system_compositions.items():
-    if sims not in completed_systems:
-       continue 
-    
+   # if sims not in completed_systems:
+       #continue 
     #create a folder for each system in the systems-auto folder
     folder_name = f"system-11"
     #coverts the folder name which is a string to a Path object 

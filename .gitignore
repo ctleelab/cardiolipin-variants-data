@@ -5,6 +5,9 @@ systems-initial/
 systems/
 mdout.mdp
 martini3-files/
+analysis/
+scripts/Figures
+analysis/
 *.xtc
 *.trr
 *.edr
@@ -14,3 +17,5 @@ martini3-files/
 *.cpt
 *.xvg
 *.png
+*.log
+*.pdf
