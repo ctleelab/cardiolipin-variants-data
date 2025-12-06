@@ -1,4 +1,7 @@
-define                   = -DBILAYER_LIPIDHEAD_FC=20 ;-DPOSRES_Z -DPOSRES_FC_Z=20
+; Equilibration with restraints (20) on the z axis of the first bead (GL0, check .itp)
+; Timestep 20.0 fs * 5000000 steps = 100 ns
+
+define                   = -DBILAYER_LIPIDHEAD_FC=20
 integrator               = md
 tinit                    = 0.0
 dt                       = 0.020
@@ -21,17 +24,22 @@ vdw_type                 = cutoff
 vdw-modifier             = Potential-shift-verlet
 rvdw                     = 1.1
 
+; Center of mass removal
+comm-mode                = Linear
+nstcomm                  = 100
+comm-grps                = Solvent Bilayer
+
 tcoupl                   = v-rescale
-tc-grps                  = system
-tau_t                    = 1.0
-ref_t                    = 303.0
+tc-grps                  = Solvent Bilayer
+tau_t                    = 1.0 1.0          ; one value per group
+ref_t                    = 303.0 303.0      ; one value per group
 
 ; Pressure coupling:
-Pcoupl                   = berendsen
-Pcoupltype               = semiisotropic
-tau_p                    = 5.0
-compressibility          = 3e-4 3e-4
-ref_p                    = 1.0  1.0
+Pcoupl                   = c-rescale
+Pcoupltype               = semi-isotropic
+tau_p                    = 4.0
+compressibility          = 3e-4 3e-4    ; semi-isotropic requires x/y and z
+ref_p                    = 1.0  1.0     ; semi-isotropic requires x/y and z
 
 ; GENERATE VELOCITIES FOR STARTUP RUN:
 gen_vel                  = no
