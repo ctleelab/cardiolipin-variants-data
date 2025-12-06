@@ -17,5 +17,6 @@ analysis/
 *.cpt
 *.xvg
 *.png
-*.log
-*.pdf
+# pixi environments
+.pixi/*
+!.pixi/config.toml
