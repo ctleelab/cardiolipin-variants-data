@@ -1,4 +1,4 @@
-; First minimization
+; First minimization: Softcore 
 
 integrator               = steep
 tinit                    = 0.0
