@@ -7,7 +7,7 @@ nsteps                   = 50000000     ; 20 * 50.000.000 = 1.000.000.000 (1 us)
 
 nstxout                  = 25000        ; greatly decreasing writeout rate
 nstvout                  = 25000
-nstfout                  = 25000
+;nstfout                  = 0 
 nstlog                   = 25000
 nstenergy                = 25000
 nstxout-compressed       = 25000

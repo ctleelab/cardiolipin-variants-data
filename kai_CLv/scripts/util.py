@@ -9,7 +9,14 @@ simulations = [
     5,
     6,
     7,
-    8
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
 ]
 
 system_compositions = {
@@ -17,45 +24,88 @@ system_compositions = {
         "CL10": 18,
         "CL11": 2,
         "TOCL": 79,
-        "MLCL": 1,
+        "MLCL": 1
     },
     2: {
         "CL10": 23,
         "CL11": 20,
         "TOCL": 56,
-        "MLCL": 1,
+        "MLCL": 1
     },
     3: {
         "CL10": 25,
         "CL11": 4,
         "TOCL": 51,
-        "MLCL": 20,
+        "MLCL": 15,
+        "MLC1": 5
     },
     4: {
         "CL10": 13,
         "CL11": 53,
         "TOCL": 4,
-        "MLCL": 30,
+        "MLCL": 1,
+        "MLC1": 20,
+        "MLC2": 9
     },
     5: {
-        "CL10": 100,
+        "CL10": 100
     },
     6: {
-        "CL11": 100,
+        "CL11": 100
     },
     7: {
-        "TOCL": 100,
+        "TOCL": 100
     },
     8: {
-        "MLCL": 100,
+        "MLCL": 100
     },
+    9: {
+        "POCL": 100
+    },
+    10: {
+        "MLC1": 100,
+    },
+    11: {
+        "MLC2": 100,
+    },
+    12: {
+        "CL10": 18,
+        "POCL": 2,
+        "TOCL": 79,
+        "MLCL": 1
+    },
+    13: {
+        "CL10": 23,
+        "POCL": 20,
+        "TOCL": 56,
+        "MLCL": 1
+    },
+    14: {
+        "CL10": 25,
+        "POCL": 4,
+        "TOCL": 51,
+        "MLCL": 15,
+        "MLC1": 5
+    },
+    15: {
+        "CL10": 13,
+        "POCL": 53,
+        "TOCL": 4,
+        "MLCL": 1,
+        "MLC1": 20,
+        "MLC2": 9
+    }
 }
 
 scratch_path = Path("/scratch/csarto/kai_CLv/systems/")
-sim_path = Path("/data/csarto/kai_CLv/systems")
+sim_path = scratch_path     # Temporary simulations path
+#sim_path = Path("/data/csarto/kai_CLv/systems")
+analysis_path = Path("/scratch/csarto/kai_CLv/analysis/")
+mdp_path = Path("/scratch/csarto/Repos/cardiolipin-variants-data/mdps_310/")
 
-membrane_sel = "resname CL10 CL11 TOCL MLCL"
-lipid_names = {"CL10", "CL11", "TOCL", "MLCL"}
+membrane_sel = "resname CL10 CL11 TOCL MLCL POCL MLC1 MLC2"
+lipid_names = {"CL10", "CL11", "TOCL", "MLCL", "POCL", "MLC1", "MLC2"}
+phosphates_sel = "name PO41 PO42 GLC" # Consider calling this headgroups as it accounts for phosphates and GLC from Cardiolipin
 
 def count_residues(u):
     count_dict = {}
@@ -87,4 +137,3 @@ def system_report(u):
     print(f"\t dimensions: {u.dimensions[0:3]/10} nm")
     print()
     return count_dict
-

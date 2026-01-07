@@ -18,7 +18,7 @@ for sim in util.system_compositions:
     if v != 100:
         raise RuntimeError(f"Molfractions for system {sim} don't add up to 100")
 
-CLv_sims = [1, 2, 3, 4, 5, 6, 7, 8]
+CLv_sims = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 
 for sim, composition in util.system_compositions.items():
 
@@ -56,7 +56,7 @@ for sim, composition in util.system_compositions.items():
             lines = f.readlines()
         
         # Modify the topology file to include the correct Martini version
-        lines[0] = "#include \"../../toppar/martini_v3.0_openbeta/martini.itp\"\n"
+        lines[0] = "#include \"../../toppar/martini_v3.0_v2/martini.itp\"\n"
 
         with open(topfile, "w") as f:
             f.writelines(lines)
@@ -65,7 +65,7 @@ for sim, composition in util.system_compositions.items():
 
         membrane = u.atoms.select_atoms(util.membrane_sel)
         solvent = u.atoms.select_atoms("resname W NA CL ION")
-        phosphates = u.atoms.select_atoms("name PO41 PO42")
+        phosphates = u.atoms.select_atoms(util.phosphates_sel) # Consider calling this headgroups as it accounts for phosphates and GL0 from Cardiolipin
 
         with MDAnalysis.selections.gromacs.SelectionWriter(
             f"{sim_dir}/index.ndx", mode="w"
@@ -73,7 +73,7 @@ for sim, composition in util.system_compositions.items():
             ndx.write(u.atoms, name="system")
             ndx.write(membrane, name="Bilayer")
             ndx.write(solvent, name="Solvent")
-            ndx.write(phosphates, name="Phosphates")
+            ndx.write(phosphates, name="Phosphates")    # Consider calling this headgroups as it accounts for phosphates and GL0 from Cardiolipin
     print("================\n\n")
 
 # Compare the discretized composition to the target composition

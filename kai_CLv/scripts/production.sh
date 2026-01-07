@@ -1,24 +1,23 @@
-#!/bin/csh
+#!/bin/bash 
+set -e
 
-setenv GMX_GPU_DD_COMMS 1
-setenv GMX_FORCE_UPDATE_DEFAULT_GPU 1
+PROCESS=$1
+GPU_ID=$((PROCESS % 2))
+NT=8
+PINSTRIDE=2
+OFFSET=$(((PROCESS*NT*2)+1)) # Runs on half right nodes
 
-set GPU_ID = $1
-@ GPU_ID = ($GPU_ID % 2)
-@ NT = 16
-@ OFFSET = ($1 * $NT)
-set MDP_BASE="/scratch/csarto/work/cardiolipin-variants-data/mdps"
+MDP_BASE="/scratch/csarto/Repos/cardiolipin-variants-data/mdps_310"
+EXTEND_TIME=1000000
 
-set EXTEND_TIME=1000000
-
-gmx grompp -p system.top -f ${MDP_BASE}/step3.8_production.mdp -n index.ndx -c equilibration7.gro -o production.tpr -t equilibration7.cpt
-gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm production 
-
-
-gmx convert-tpr -s production.tpr -extend $EXTEND_TIME -o production.tpr
-gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm production -cpi production.cpt
+# gmx grompp -p system.top -f ${MDP_BASE}/step3.8_production.mdp -n index.ndx -c equilibration7.gro -o production.tpr -t equilibration7.cpt
+# gmx mdrun -nt $NT -update gpu -bonded gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride $PINSTRIDE -nstlist 100 -deffnm production 
 
 
-# RESTART AS NEW TRAJECTORY
+# gmx convert-tpr -s production.tpr -extend $EXTEND_TIME -o production.tpr
+gmx mdrun -nt $NT -update gpu -bonded gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride $PINSTRIDE -nstlist 100 -deffnm production -cpi production.cpt
+
+
+# RESTART AS NEW TRAJECTORY to make replicates CHECK THIS!!!
 #gmx grompp -p ./system.top -f ${MDP_BASE}/step7.3_production.mdp -n ./index.ndx -maxwarn 10 -c ./production.gro -o ./production+100.tpr -t production.cpt
-# gmx mdrun -nt $NT -update gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm production+100
+# gmx mdrun -nt $NT -update gpu -bonded gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride 1 -nstlist 100 -deffnm production+100
