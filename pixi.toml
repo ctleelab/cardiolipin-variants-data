@@ -13,6 +13,8 @@ pip = ">=25.3,<26"
 numpy = ">=2.3.5,<3"
 pandas = ">=2.3.3,<3"
 mdanalysis = ">=2.10.0,<3"
+ipykernel = ">=7.1.0,<8"
+jupyter = ">=1.1.1,<2"
 
 
 [pypi-dependencies]

@@ -98,8 +98,7 @@ system_compositions = {
 }
 
 scratch_path = Path("/scratch/csarto/kai_CLv/systems/")
-sim_path = scratch_path     # Temporary simulations path
-#sim_path = Path("/data/csarto/kai_CLv/systems")
+sim_path = Path("/data/csarto/kai_CLv/systems")
 analysis_path = Path("/scratch/csarto/kai_CLv/analysis/")
 mdp_path = Path("/scratch/csarto/Repos/cardiolipin-variants-data/mdps_310/")
 

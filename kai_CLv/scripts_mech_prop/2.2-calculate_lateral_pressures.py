@@ -21,16 +21,17 @@ if lp_fd.exists() and not lp_compute_override:
 else:
     lateral_pressure = {}
 
-    for sim in ["1"]: #tqdm(util.simulations, position=0):
+    for sim in util.simulations: #tqdm(util.simulations, position=0):
         fd = Path(util.analysis_path /  f"{sim}_small/stress_calc/frames/frame0.dat0")
         field = LStensor(2)
         field.g_loaddata(files=[fd], bAvg="avg")
 
         # stress_tensor = np.empty((20000, field.nz, 9))
-        lateral_pressure[sim] = np.empty((4000, field.nz, 3))
+        frames = 80000
+        lateral_pressure[sim] = np.empty((frames, field.nz, 3))
 
         # 0-20000 frames in each trajectory
-        for i, j in tqdm(enumerate(range(1, 4001)), total=4000, position=1):
+        for i, j in tqdm(enumerate(range(1, frames+1)), total=frames, position=1):
             fd = Path(util.analysis_path / f"{sim}_small/stress_calc/frames/frame{j}.dat0")
             field = LStensor(2)
             field.g_loaddata(files=[fd], bAvg="avg")

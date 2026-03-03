@@ -24,6 +24,9 @@ from plot_helper import *
 
 
 # %%
+# # Plot styles
+
+# %%
 plot_styles = [
     ("./white_background_ctl.mplstyle", ""),
     ("./dark_background_ctl.mplstyle", "_dark"),
@@ -123,8 +126,11 @@ def reject_outliers(data, m=4.5):
     return data[s < m]
 
 # %%
-from LStensor import LStensor
+# # Compute lateral pressures
 
+# %%
+from LStensor import LStensor
+frames = 80000
 
 # Override and recompute even if spectra pickle exists
 lp_compute_override = False
@@ -140,16 +146,17 @@ if lp_fd.exists() and not lp_compute_override:
 else:
     lateral_pressure = {}
 
-    for sim in util.simulations[0]:
+    for sim in util.simulations:
         fd = Path(util.analysis_path / f"{sim}_small/stress_calc/frames/frame0.dat0")
         field = LStensor(2)
         field.g_loaddata(files=[fd], bAvg="avg")
 
-        # stress_tensor = np.empty((20000, field.nz, 9))
-        lateral_pressure[sim] = np.empty((4000, field.nz, 3))
+        # stress_tensor = np.empty((20000, field.nz, 9))            # Sxx Sxy Sxz Syx Syy Syz Szx Szy Szz  9 components of the stress tensor
+        lateral_pressure[sim] = np.empty((frames, field.nz, 3))      # pN, lp, z 3 components of the lateral pressure
 
-        # 0-20000 frames in each trajectory
-        for i, j in enumerate(range(1, 40001)):
+        # 0-80000 frames in each trajectory
+        
+        for i, j in enumerate(range(1, frames+1)):
             fd = Path(
                 util.analysis_path / f"{sim}_small/stress_calc/frames/frame{j}.dat0"
             )
@@ -172,7 +179,7 @@ else:
         pickle.dump(lateral_pressure, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
         # 0-20000 frames in each trajectory
-        for i, j in enumerate(range(1, 201)):
+        for i, j in enumerate(range(1, frames+1)):
             fd = Path(util.analysis_path / f"{sim}/stress_calc/frames/frame{j}.dat0")
             field = LStensor(2)
             field.g_loaddata(files=[fd], bAvg="avg")
@@ -190,12 +197,105 @@ else:
     # WRITE LP TO PICKLE
             
 
+# # %%
+# # # Plot lateral pressures for only one simulation
+
+# # %%
+# show_figs = False
+# curr_fig_path = Path("Figures")
+# curr_fig_path.mkdir(parents=True, exist_ok=True)
+
+# sim = "6"         # util.simulations[5]  # Choose which simulation to plot
+
+# k = 1 # Number of sections to split data into
+
+# for style, style_ext in plot_styles:
+#     with plt.style.context(style):
+#         if style_ext:
+#             ecolor = "white"
+#         else:
+#             ecolor = "black"
+
+#         fig, ax = plt.subplots(
+#             1,
+#             1,
+#             figsize=(3, 3),
+#         )
+    
+#         ax.axhline(0, linestyle="--", color=ecolor)
+#         data = np.mean(lateral_pressure[sim], axis=0)
+
+#         # for data in split_data:
+#         z = data[:, 2]
+
+#         ax.plot(
+#             data[:, 0] * 0.01,
+#             z,
+#             label="Normal pressure",
+#             linewidth=NORMAL_LINE,
+#             linestyle="-",
+#             color="k",
+#         )
+
+#         lateral = data[:, 1] * 0.01  # bar
+
+#         # Symmetrizing
+#         if len(lateral) % 2 == 1:
+#             s = int(np.floor(len(lateral) / 2))
+#             bot, mid, top = np.split(lateral, [s, s + 1])
+#             sym_top = (np.flip(bot) + top) / 2
+#             sym_bot = np.flip(sym_top)
+#             sym_lp = np.hstack((sym_bot, mid, sym_top))
+#         else:
+#             bot, top = np.split(lateral, 2)
+#             sym_top = (np.flip(bot) + top) / 2
+#             sym_bot = np.flip(sym_top)
+#             sym_lp = np.hstack((sym_bot, sym_top))
+
+#         ax.fill_betweenx(z, sym_lp, 0, label="Lateral Pressure", alpha=0.4)
+
+#         ax.set_ylim(-4, 4)
+#         ax.set_xlabel("LP (bar)")
+#         ax.set_ylabel("Z (nm)")
+
+#         plt.tight_layout()
+
+#         save_fig(fig, curr_fig_path / f"stress{sim}_{style_ext}")
+
+#         if show_figs:
+#             plt.show()
+#         fig.clear()
+#         plt.close(fig)
+
+
+# %%
+# # Plot lateral pressures for all simulations in sims
+
 # %%
 show_figs = False
 curr_fig_path = Path("Figures")
 curr_fig_path.mkdir(parents=True, exist_ok=True)
+sims = util.simulations       # util.simulations  
 
-k = 3
+name_map = {
+    "1": "1",
+    "2": "2",
+    "3": "3",
+    "4": "4",
+    "5": "CL10",
+    "6": "CL11",
+    "7": "TOCL",
+    "8": "MLCL",
+    "9": "POCL",
+    "10": "MLC1",
+    "11": "MLC2",
+    "12": "12",
+    "13": "13",
+    "14": "14",
+    "15": "15"
+}
+
+k = len(sims) # Number of sections to split data into
 
 for style, style_ext in plot_styles:
     with plt.style.context(style):
@@ -204,113 +304,13 @@ for style, style_ext in plot_styles:
         else:
             ecolor = "black"
 
-        fig, ax = plt.subplots(
-            1,
-            1,
-            figsize=(3, 3),
-        )
-        sim = "1"
-
-        ax.axhline(0, linestyle="--", color=ecolor)
-        data = np.mean(lateral_pressure[sim], axis=0)
-
-        # for data in split_data:
-        z = data[:, 2]
-
-        ax.plot(
-            data[:, 0] * 0.01,
-            z,
-            label="Normal pressure",
-            linewidth=NORMAL_LINE,
-            linestyle="-",
-            color="k",
-        )
-
-        lateral = data[:, 1] * 0.01  # bar
-
-        # Symmetrizing
-        if len(lateral) % 2 == 1:
-            s = int(np.floor(len(lateral) / 2))
-            bot, mid, top = np.split(lateral, [s, s + 1])
-            sym_top = (np.flip(bot) + top) / 2
-            sym_bot = np.flip(sym_top)
-            sym_lp = np.hstack((sym_bot, mid, sym_top))
-        else:
-            bot, top = np.split(lateral, 2)
-            sym_top = (np.flip(bot) + top) / 2
-            sym_bot = np.flip(sym_top)
-            sym_lp = np.hstack((sym_bot, sym_top))
-
-            # ax.plot(
-            #     sym_lp,
-            #     z,
-            #     label="Lateral Pressure",
-            #     linewidth=NORMAL_LINE,
-            #     linestyle="-",
-            # )  # alpha=0.4,
-
-        ax.fill_betweenx(z, sym_lp, 0, label="Lateral Pressure", alpha=0.4)
-
-        ax.set_ylim(-4, 4)
-        # ax[x,y].ticklabel_format(axis = 'x', style = 'sci', scilimits = (0,0))
-        ax.set_xlabel("LP (bar)")
-        ax.set_ylabel("Z (nm)")
-
-        # handles = [
-        #     mlines.Line2D([], [], color="black", linestyle=":", label="Normal Stress"),
-        #     mlines.Line2D(
-        #         [],
-        #         [],
-        #         color="black",
-        #         linestyle="-",
-        #         label="Lateral Stress",
-        #     ),
-        # ]
-
-        # plt.legend(handles=handles, bbox_to_anchor=(-2.5, -0.95, 0.8, 0.8), ncol=2)
-        plt.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"stress14{style_ext}")
-
-        if show_figs:
-            plt.show()
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-k = 3
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-
 
         fig, ax = plt.subplots(
-            1, len(util.simulations), figsize=(24, 8), sharex=True, sharey=True
+            1, len(sims), figsize=(24, 8), sharex=True, sharey=True
         )
-        for sim_new in range(1, len(util.simulations) + 1):
-            ax_index = int(sim_new) - 1
-            sim_new = 0
-            # sim = util.simulations[sim_new]
+        for ax_index, sim in enumerate(sims):
 
             ax[ax_index].axhline(0, linestyle="--", color=ecolor)
-
-            # k_fold_data = np.array_split(lateral_pressure[sim], k, axis=0)
-
-            # split_data = []
-            # for split in k_fold_data:
-            #     # print(split.shape)
-            #     split_data.append(np.mean(split, axis=0))
-            sim = "1"
             data = np.mean(lateral_pressure[sim], axis=0)
 
             # for data in split_data:
@@ -340,35 +340,15 @@ for style, style_ext in plot_styles:
                 sym_bot = np.flip(sym_top)
                 sym_lp = np.hstack((sym_bot, sym_top))
 
-                # ax[ax_index].plot(
-                #     sym_lp,
-                #     z,
-                #     label="Lateral Pressure",
-                #     linewidth=NORMAL_LINE,
-                #     linestyle="-",
-                # )  # alpha=0.4,
-
             ax[ax_index].fill_betweenx(z, sym_lp, 0, label="Lateral Pressure", alpha=0.4)
 
             ax[ax_index].set_ylim(-4, 4)
-            # ax[x,y].ticklabel_format(axis = 'x', style = 'sci', scilimits = (0,0))
             ax[ax_index].set_xlabel("LP (bar)")
-            ax[ax_index].set_title(f"{sim_new}")
+            ax[ax_index].set_title(name_map[str(sim)])
             if ax_index == 0:
                 ax[ax_index].set_ylabel("Z (nm)")
 
-        # handles = [
-        #     mlines.Line2D([], [], color="black", linestyle=":", label="Normal Stress"),
-        #     mlines.Line2D(
-        #         [],
-        #         [],
-        #         color="black",
-        #         linestyle="-",
-        #         label="Lateral Stress",
-        #     ),
-        # ]
-
-        # plt.legend(handles=handles, bbox_to_anchor=(-2.5, -0.95, 0.8, 0.8), ncol=2)
+        plt.legend()    
         plt.tight_layout()
 
         save_fig(fig, curr_fig_path / f"stress{style_ext}")
@@ -379,24 +359,32 @@ for style, style_ext in plot_styles:
         plt.close(fig)
 
 
-fig, ax = plt.subplots(1, 1, figsize=(5, 5))
-ax.plot(data)
-filt = reject_outliers(data)
-ax.plot(filt)
-rng = 5e6
-ax.set_ylim((-rng, rng))
-plt.show()
-
-# for m in np.arange(2.0, 4.0, 0.1):
-#     filt = reject_outliers(data, m)
-#     print(m, data.shape, filt.shape, filt.shape[0] - data.shape[0])
-#     print(np.min(filt), np.max(filt))
+# %%
+# # Plot first moment integrands for all simulations in sims
 
 # %%
 show_figs = False
 curr_fig_path = Path("Figures")
 curr_fig_path.mkdir(parents=True, exist_ok=True)
+sims = util.simulations  
 
+name_map = {
+    "1": "1",
+    "2": "2",
+    "3": "3",
+    "4": "4",
+    "5": "CL10",
+    "6": "CL11",
+    "7": "TOCL",
+    "8": "MLCL",
+    "9": "POCL",
+    "10": "MLC1",
+    "11": "MLC2",
+    "12": "12",
+    "13": "13",
+    "14": "14",
+    "15": "15"
+}
 
 for style, style_ext in plot_styles:
     with plt.style.context(style):
@@ -405,12 +393,10 @@ for style, style_ext in plot_styles:
         else:
             ecolor = "black"
 
-
-        fig, ax = plt.subplots(1, 24, figsize=(24, 8), sharex=True, sharey=True)
-        for sim in util.simulations:
-            ax_index = int(sim) - 1
+        fig, ax = plt.subplots(1, len(sims), figsize=(24, 8), sharex=True, sharey=True)
+        for ax_index, sim in enumerate(sims):
+            
             ax[ax_index].axhline(0, linestyle="--", color=ecolor)
-            sim = "1"
             data = np.mean(lateral_pressure[sim], axis=0)
             z = data[:, 2]
 
@@ -431,25 +417,12 @@ for style, style_ext in plot_styles:
             ax[ax_index].fill_betweenx(z, z * sym_lp, 0, label="Lateral Stress", alpha=0.4)
 
             ax[ax_index].set_ylim(-4, 4)
-            # ax[x,y].ticklabel_format(axis = 'x', style = 'sci', scilimits = (0,0))
             ax[ax_index].set_xlabel("z L_p (pN/nm)")
-            ax[ax_index].set_title("1_small", rotation=45) 
+            ax[ax_index].set_title(name_map[str(sim)], rotation=45) 
             # ax[ax_index].set_title(f"{util.simulations[sim]}", rotation=45)
             if ax_index == 0:
                 ax[ax_index].set_ylabel("Z (nm)")
 
-        # handles = [
-        #     mlines.Line2D([], [], color="black", linestyle=":", label="Normal Stress"),
-        #     mlines.Line2D(
-        #         [],
-        #         [],
-        #         color="black",
-        #         linestyle="-",
-        #         label="Lateral Stress",
-        #     ),
-        # ]
-
-        # plt.legend(handles=handles, bbox_to_anchor=(-2.5, -0.95, 0.8, 0.8), ncol=2)
         plt.tight_layout()
 
         save_fig(fig, curr_fig_path / f"first_mom_integrand{style_ext}")
@@ -459,72 +432,72 @@ for style, style_ext in plot_styles:
         fig.clear()
         plt.close(fig)
 
+# %%
+# # Compute first moment cubic fits for all simulations in sims
 
 # %%
-
-
 show_figs = False
 
-k = 3  # Number of sections to split data into
+sims = util.simulations  
+
+name_map = {
+    "1": "1",
+    "2": "2",
+    "3": "3",
+    "4": "4",
+    "5": "CL10",
+    "6": "CL11",
+    "7": "TOCL",
+    "8": "MLCL",
+    "9": "POCL",
+    "10": "MLC1",
+    "11": "MLC2",
+    "12": "12",
+    "13": "13",
+    "14": "14",
+    "15": "15"
+}
+
+k = len(sims) # Number of sections to split data into
 
 f_cubic_dat = {}
 
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
+for sim in sims:
+    sim_key = f"{sim}"
+    k_fold_data = np.array_split(lateral_pressure[int(sim_key)], k, axis=0)
+
+    data = []
+    for split in k_fold_data:
+
+        data.append(np.mean(split, axis=0))
+
+    fcd = np.zeros(k)
+    for i, d in enumerate(data):
+        z = d[:, 2]
+        lateral = d[:, 1]
+
+        # Symmetrizing
+        if len(lateral) % 2 == 1:
+            s = int(np.floor(len(lateral) / 2))
+            bot, mid, top = np.split(lateral, [s, s + 1])
+            sym_top = (np.flip(bot) + top) / 2
+            sym_bot = np.flip(sym_top)
+            sym_lp = np.hstack((sym_bot, mid, sym_top))
         else:
-            ecolor = "black"
+            bot, top = np.split(lateral, 2)
+            sym_top = (np.flip(bot) + top) / 2
+            sym_bot = np.flip(sym_top)
+            sym_lp = np.hstack((sym_bot, sym_top))
 
-        for sim in util.simulations:
-            sim_key = f"{sim}_small"
-            k_fold_data = np.array_split(lateral_pressure[sim_key], k, axis=0)
-
-            data = []
-            for split in k_fold_data:
-                # print(split.shape)
-                data.append(np.mean(split, axis=0))
-
-            # fig, ax = plt.subplots(1, 1, figsize=(8, 8))
-
-            fcd = np.zeros(k)
-            for i, d in enumerate(data):
-                z = d[:, 2]
-                lateral = d[:, 1]
-
-                # Symmetrizing
-                if len(lateral) % 2 == 1:
-                    s = int(np.floor(len(lateral) / 2))
-                    bot, mid, top = np.split(lateral, [s, s + 1])
-                    sym_top = (np.flip(bot) + top) / 2
-                    sym_bot = np.flip(sym_top)
-                    sym_lp = np.hstack((sym_bot, mid, sym_top))
-                else:
-                    bot, top = np.split(lateral, 2)
-                    sym_top = (np.flip(bot) + top) / 2
-                    sym_bot = np.flip(sym_top)
-                    sym_lp = np.hstack((sym_bot, sym_top))
-
-                # ax.plot(sym_lp, z, label="Lateral Pressure", alpha=0.4)
-
-                fcd[i] = (
-                    first_cubic_np(z, sym_lp, maxz=0)[0] - first_cubic_np(z, sym_lp, minz=0)[0]
-                ) / 2
-            f_cubic_dat[sim_key] = (np.mean(fcd), np.std(fcd))
-            print(sim, fcd, f_cubic_dat[sim])
-
-            # ax.set_ylim(-4, 4)
-
-            # plt.tight_layout()
-
-            # save_fig(fig, curr_fig_path / f"first_mom_integrand{style_ext}")
-
-            # if show_figs:
-            #     plt.show()
-            # fig.clear()
-            # plt.close(fig)
+        fcd[i] = (
+            first_cubic_np(z, sym_lp, maxz=0)[0] - first_cubic_np(z, sym_lp, minz=0)[0]
+        ) / 2
+    f_cubic_dat[int(sim_key)] = (np.mean(fcd), np.std(fcd))
+    print(sim, fcd, f_cubic_dat[sim])
 
 
+# %%
+# # Helper functions
 def lighten_color(color, amount=0.5):
     """
     Lightens the given color by multiplying (1-luminosity) by the given amount.
@@ -554,551 +527,58 @@ bar_props = [
     (2, 0.95, "///"),
 ]
 
+# %%
+# # Print first moment cubic fit results and bending rigidities
 
 # %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-
-        fig, ax = plt.subplots(1, 1, figsize=(8, 5))
-
-        for i in range (0, 1):
-            sim_key = f"{util.simulations[i]}_small"
-            ax.barh(
-                str(i),
-                f_cubic_dat[sim_key][0],
-                xerr=f_cubic_dat[sim_key][1],
-                color=pal[1],
-                ecolor=ecolor,
-                height=0.8,
-            )
-
-        # for i in range(4, 7):
-        #     ax.barh(
-        #         str(i),
-        #         f_cubic_dat[util.simulations[i]][0],
-        #         xerr=f_cubic_dat[util.simulations[i]][1],
-        #         color=pal[3],
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # for i in range(7, 10):
-        #     ax.barh(
-        #         str(i),
-        #         f_cubic_dat[util.simulations[i]][0],
-        #         xerr=f_cubic_dat[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # for i in range(10, 12):
-        #     ax.barh(
-        #         str(i),
-        #         f_cubic_dat[util.simulations[i]][0],
-        #         xerr=f_cubic_dat[util.simulations[i]][1],
-        #         color=pal[1],
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # for i in range(12, 14):
-        #     ax.barh(
-        #         str(i),
-        #         f_cubic_dat[util.simulations[i]][0],
-        #         xerr=f_cubic_dat[util.simulations[i]][1],
-        #         color=pal[3],
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # for i in range(14, 16):
-        #     ax.barh(
-        #         str(i),
-        #         f_cubic_dat[util.simulations[i]][0],
-        #         xerr=f_cubic_dat[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # for i in range(16, 18):
-        #     ax.barh(
-        #         str(i),
-        #         f_cubic_dat[util.simulations[i]][0],
-        #         xerr=f_cubic_dat[util.simulations[i]][1],
-        #         color=pal[1],
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # for i in range(18, 20):
-        #     ax.barh(
-        #         str(i),
-        #         f_cubic_dat[util.simulations[i]][0],
-        #         xerr=f_cubic_dat[util.simulations[i]][1],
-        #         color=pal[3],
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # ax.barh(
-        #     "20",
-        #     f_cubic_dat[util.simulations[20]][0],
-        #     xerr=f_cubic_dat[util.simulations[20]][1],
-        #     color=pal[1],
-        #     ecolor=ecolor,
-        #     height=0.8,
-        # )
-
-        # ax.barh(
-        #     "21",
-        #     f_cubic_dat[util.simulations[21]][0],
-        #     xerr=f_cubic_dat[util.simulations[21]][1],
-        #     color=pal[3],
-        #     ecolor=ecolor,
-        #     height=0.8,
-        # )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
-
-        ax.set_xlabel(r"$-K_c*c_0$ ($pN$)")
-        ax.set_ylabel(r"System")
-
-        # ax.set_xlim(0,40)
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"first_moment_all{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-
-        fig, ax = plt.subplots(1, 1, figsize=(8, 5))
-
-        for i in range(1, 4):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(4, 7):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        for i in range(7, 10):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-            )
-
-        for i in range(10, 12):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(12, 14):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        for i in range(14, 16):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-            )
-
-        for i in range(16, 18):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(18, 20):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        ax.bar(
-            "20",
-            f_cubic_dat[util.simulations[20]][0],
-            yerr=f_cubic_dat[util.simulations[20]][1],
-            color=pal[1],
-            ecolor=ecolor,
-        )
-
-        ax.bar(
-            "21",
-            f_cubic_dat[util.simulations[21]][0],
-            yerr=f_cubic_dat[util.simulations[21]][1],
-            color=pal[3],
-            ecolor=ecolor,
-        )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
-
-        ax.set_ylabel(r"$-K_c*c_0$ ($pN$)")
-        ax.set_xlabel(r"System")
-
-        # ax.set_xlim(0,40)
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"first_moment_all_vert{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(3, 3))
-
-        for i in range(1, 4):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(4, 7):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        for i in range(7, 10):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-            )
-
-        ax.set_ylabel(r"$-K_c*c_0$ ($pN$)")
-        ax.set_xlabel(r"System")
-
-        # ax.set_xlim(0,40)
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        # ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"first_moment_1-9{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(3, 3))
-
-        for i in range(10, 12):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(12, 14):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        for i in range(14, 16):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-            )
-
-        ax.set_ylabel(r"$-K_cc_0$ ($pN$)")
-        ax.set_xlabel(r"System")
-
-        # ax.set_xlim(0,40)
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        # ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig,curr_fig_path / f"first_moment_10-15{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(3, 3))
-
-        for i in range(16, 18):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(18, 20):
-            ax.bar(
-                str(i),
-                f_cubic_dat[util.simulations[i]][0],
-                yerr=f_cubic_dat[util.simulations[i]][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        ax.bar(
-            "20",
-            f_cubic_dat[util.simulations[20]][0],
-            yerr=f_cubic_dat[util.simulations[20]][1],
-            color=pal[1],
-            ecolor=ecolor,
-        )
-
-        ax.bar(
-            "21",
-            f_cubic_dat[util.simulations[21]][0],
-            yerr=f_cubic_dat[util.simulations[21]][1],
-            color=pal[3],
-            ecolor=ecolor,
-        )
-
-        ax.set_ylabel(r"$-K_c*c_0$ ($pN$)")
-        ax.set_xlabel(r"System")
-
-        # ax.set_xlim(0,40)
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        # ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"first_moment_16-21{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-for sim in range(1, 2):
+sims = util.simulations  
+
+name_map = {
+    1: "1",
+    2: "2",
+    3: "3",
+    4: "4",
+    5: "CL10",
+    6: "CL11",
+    7: "TOCL",
+    8: "MLCL",
+    9: "POCL",
+    10: "MLC1",
+    11: "MLC2",
+    12: "12",
+    13: "13",
+    14: "14",
+    15: "15"
+}
+
+for sim in range(len(sims)):
     print(
-        f"{sim}	{f_cubic_dat[util.simulations[sim]][0]}	{f_cubic_dat[util.simulations[sim]][1]}"
+        f"{sim}	{f_cubic_dat[sims[sim]][0]}	{f_cubic_dat[sims[sim]][1]}"
     )
 
-
-# %%
 kc_mean_std = np.load("kc_mean_std.npy", allow_pickle=True).item()
 print(kc_mean_std)
-for sim in range(1, 2):
-    remapped = util.simulations[sim]
-    print(sim, kc_mean_std[remapped])
+
 
 
 # %%
+# # Compute spontaneous curvatures for all simulations in sims
+
+# %%
+
 c0 = {}
 one_over_c0 = {}
-for sim in range(1, 2):
-    remapped = util.simulations[sim]
-    value = f_cubic_dat[remapped][0] / (kc_mean_std[remapped][0] * 4.18336647 / 2)
+
+sims = util.simulations
+
+
+for sim in range(1, 16):
+
+    value = f_cubic_dat[sim][0] / (kc_mean_std[sim][0] * 4.18336647 / 2)
     error = (
         np.sqrt(
-            (f_cubic_dat[remapped][1] / f_cubic_dat[remapped][0]) ** 2
-            + ((kc_mean_std[remapped][1] / 2) / (kc_mean_std[remapped][0] / 2)) ** 2
+            (f_cubic_dat[sim][1] / f_cubic_dat[sim][0]) ** 2
+            + ((kc_mean_std[sim][1] / 2) / (kc_mean_std[sim][0] / 2)) ** 2
         )
         * value
     )
@@ -1113,10 +593,31 @@ for sim in range(1, 2):
 
 
 # %%
+# # Plot spontaneous curvatures
+
+# %%
 show_figs = False
 curr_fig_path = Path("Figures")
 curr_fig_path.mkdir(parents=True, exist_ok=True)
+sims = util.simulations  
 
+name_map = {
+    1: "1",
+    2: "2",
+    3: "3",
+    4: "4",
+    5: "CL10",
+    6: "CL11",
+    7: "TOCL",
+    8: "MLCL",
+    9: "POCL",
+    10: "MLC1",
+    11: "MLC2",
+    12: "12",
+    13: "13",
+    14: "14",
+    15: "15"
+}
 
 for style, style_ext in plot_styles:
     with plt.style.context(style):
@@ -1124,717 +625,76 @@ for style, style_ext in plot_styles:
             ecolor = "white"
         else:
             ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(8, 5))
 
-        for i in range(1, 4):
-            ax.barh(
-                str(i),
-                one_over_c0[i][0],
-                xerr=one_over_c0[i][1],
-                color=pal[1],
-                ecolor=ecolor,
-                height=0.8,
-            )
+    systems = list(c0.keys())
 
-        for i in range(4, 7):
-            ax.barh(
-                str(i),
-                one_over_c0[i][0],
-                xerr=one_over_c0[i][1],
-                color=pal[3],
-                ecolor=ecolor,
-                height=0.8,
-            )
+    values_A = [-c0[s][0] * 0.1 for s in systems]   # negative so bars go downward
+    errors_A = [c0[s][1] * 0.1 for s in systems]    # convert nm⁻¹ → Å⁻¹
 
-        for i in range(7, 10):
-            ax.barh(
-                str(i),
-                one_over_c0[i][0],
-                xerr=one_over_c0[i][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-                height=0.8,
-            )
 
-        for i in range(10, 12):
-            ax.barh(
-                str(i),
-                one_over_c0[i][0],
-                xerr=one_over_c0[i][1],
-                color=pal[1],
-                ecolor=ecolor,
-                height=0.8,
-            )
+    fig, ax = plt.subplots(figsize=(10, 6))
 
-        for i in range(12, 14):
-            ax.barh(
-                str(i),
-                one_over_c0[i][0],
-                xerr=one_over_c0[i][1],
-                color=pal[3],
-                ecolor=ecolor,
-                height=0.8,
-            )
+    ax.bar(
+        systems,
+        values_A,
+        yerr=errors_A,
+        color="gray",
+        ecolor="black",
+    )
 
-        for i in range(14, 16):
-            ax.barh(
-                str(i),
-                one_over_c0[i][0],
-                xerr=one_over_c0[i][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-                height=0.8,
-            )
+    # Zero line
+    ax.axhline(0, color="black", linewidth=1.5)
 
-        for i in range(16, 18):
-            ax.barh(
-                str(i),
-                one_over_c0[i][0],
-                xerr=one_over_c0[i][1],
-                color=pal[1],
-                ecolor=ecolor,
-                height=0.8,
-            )
+    # Labels
+    ax.set_ylabel(r"-c$_0$ (Å$^{-1}$)")
+    ax.set_xlabel("System")
 
-        for i in range(18, 20):
-            ax.barh(
-                str(i),
-                one_over_c0[i][0],
-                xerr=one_over_c0[i][1],
-                color=pal[3],
-                ecolor=ecolor,
-                height=0.8,
-            )
+    # Make x‑axis ticks the system names
+    ax.set_xticks(systems)
+    ax.set_xticklabels([str(s) for s in systems], rotation=45)
 
-        ax.barh(
-            "20", one_over_c0[20][0], xerr=one_over_c0[20][1], color=pal[1], ecolor=ecolor,height=0.8
-        )
+    # Clean look
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
 
-        ax.barh(
-            "21", one_over_c0[21][0], xerr=one_over_c0[21][1], color=pal[3], ecolor=ecolor,height=0.8
-        )
+    fig.tight_layout()
+    save_fig(fig, curr_fig_path / "spontaneous_curvature_Angstrom")
+    plt.close(fig)
+   
 
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
+        # fig, ax = plt.subplots(1, len(sims), figsize=(10, 5))
 
-        ax.set_xlabel(r"-1/c0 (nm)")
-        ax.set_ylabel(r"System")
+        # for i, sim_key in enumerate(sims):
+        #     ax[i].barh(
+        #     sim_key,
+        #     one_over_c0[sim_key][0],
+        #     xerr=one_over_c0[sim_key][1],
+        #     color="gray",
+        #     ecolor=ecolor,
+        #     # height=0.8,
+        #     )
 
-        # ax.set_xlim(0, 40)
+        # # ax[7].barh(
+        # #     "7", one_over_c0[7][0], xerr=one_over_c0[7][1], color=pal[1], ecolor=ecolor,height=0.8
+        # # )
 
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
+        # # ax[8].barh(
+        # #     "8", one_over_c0[8][0], xerr=one_over_c0[8][1], color=pal[3], ecolor=ecolor,height=0.8
+        # # )
 
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
+        #     # ax[0].set_xlabel(r"-1/c0 (nm)")
+        #     # ax[i].set_ylabel(f"System{sim}")
 
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
+        #     # ax[i].spines["top"].set_visible(False)
+        #     # ax[i].spines["right"].set_visible(False)
+        #     # ax[i].spines["left"].set_visible(False)
 
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_visible(False)
+        # # fig.xlabel(r"-1/c0 (nm)")
+        # fig.tight_layout()
 
-        fig.tight_layout()
+        # save_fig(fig, curr_fig_path / f"spontaneous_curvature{style_ext}")
+        # if show_figs:
+        #     plt.show()
 
-        save_fig(fig, curr_fig_path / f"spontaneous_curvature{style_ext}")
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(8, 5))
-
-        for i in range(1, 4):
-            ax.barh(
-                str(i), c0[i][0], xerr=c0[i][1], color=pal[1], ecolor=ecolor, height=0.8
-            )
-
-        for i in range(4, 7):
-            ax.barh(
-                str(i), c0[i][0], xerr=c0[i][1], color=pal[3], ecolor=ecolor, height=0.8
-            )
-
-        for i in range(7, 10):
-            ax.barh(
-                str(i),
-                c0[i][0],
-                xerr=c0[i][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-                height=0.8,
-            )
-
-        for i in range(10, 12):
-            ax.barh(
-                str(i), c0[i][0], xerr=c0[i][1], color=pal[1], ecolor=ecolor, height=0.8
-            )
-
-        for i in range(12, 14):
-            ax.barh(
-                str(i), c0[i][0], xerr=c0[i][1], color=pal[3], ecolor=ecolor, height=0.8
-            )
-
-        for i in range(14, 16):
-            ax.barh(
-                str(i),
-                c0[i][0],
-                xerr=c0[i][1],
-                color=lighten_color(pal[2], 1.1),
-                height=0.8,
-                ecolor=ecolor,
-            )
-
-        for i in range(16, 18):
-            ax.barh(
-                str(i), c0[i][0], xerr=c0[i][1], color=pal[1], ecolor=ecolor, height=0.8
-            )
-
-        for i in range(18, 20):
-            ax.barh(
-                str(i), c0[i][0], xerr=c0[i][1], color=pal[3], ecolor=ecolor, height=0.8
-            )
-
-        ax.barh(
-            "20", c0[20][0], xerr=c0[20][1], color=pal[1], ecolor=ecolor, height=0.8
-        )
-
-        ax.barh(
-            "21", c0[21][0], xerr=c0[21][1], color=pal[3], ecolor=ecolor, height=0.8
-        )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
-
-        ax.set_xlabel(r"-c0 (nm-1)")
-        ax.set_ylabel(r"System")
-
-        # ax.set_xlim(0, 40)
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"spontaneous_curvature{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(8, 5))
-
-        for i in range(1, 4):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(4, 7):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        for i in range(7, 10):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-            )
-
-        for i in range(10, 12):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(12, 14):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        for i in range(14, 16):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-            )
-
-        for i in range(16, 18):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(18, 20):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        ax.bar(
-            "20",
-            c0[20][0],
-            yerr=c0[20][1],
-            color=pal[1],
-            ecolor=ecolor,
-        )
-
-        ax.bar(
-            "21",
-            c0[21][0],
-            yerr=c0[21][1],
-            color=pal[3],
-            ecolor=ecolor,
-        )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
-
-        ax.set_ylabel(r"-c0 (nm$^{-1}$)")
-        ax.set_xlabel(r"System")
-
-        # ax.set_xlim(0, 40)
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        # ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"spontaneous_curvature_vertical{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(3, 3))
-
-        for i in range(1, 4):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(4, 7):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        for i in range(7, 10):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-            )
-
-        # for i in range(10, 12):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=pal[1], )
-
-        # for i in range(12, 14):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=pal[3], )
-
-        # for i in range(14, 16):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=lighten_color(pal[2], 1.1), )
-
-        # for i in range(16, 18):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=pal[1], )
-
-        # for i in range(18, 20):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=pal[3], )
-
-        # ax.bar("20", c0[20][0], yerr=c0[20][1],color=pal[1], )
-
-        # ax.bar("21", c0[21][0], yerr=c0[21][1],color=pal[3], )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
-
-        ax.set_ylabel(r"-c0 (nm$^{-1}$)")
-        ax.set_xlabel(r"System")
-
-        # ax.set_xlim(0, 40)
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        # ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"spontaneous_curvature1-9{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(3, 3))
-
-        # for i in range(1, 4):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1], color=pal[1], )
-
-        # for i in range(4, 7):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=pal[3], )
-
-        # for i in range(7, 10):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=lighten_color(pal[2], 1.1), )
-
-        for i in range(10, 12):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(12, 14):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        for i in range(14, 16):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=lighten_color(pal[2], 1.1),
-                ecolor=ecolor,
-            )
-
-        # for i in range(16, 18):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=pal[1], )
-
-        # for i in range(18, 20):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=pal[3], )
-
-        # ax.bar("20", c0[20][0], yerr=c0[20][1],color=pal[1], )
-
-        # ax.bar("21", c0[21][0], yerr=c0[21][1],color=pal[3], )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
-
-        ax.set_ylabel(r"-c0 (nm$^{-1}$)")
-        ax.set_xlabel(r"System")
-
-        # ax.set_xlim(0, 40)
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        # ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"spontaneous_curvature10-15{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = False
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(3, 3))
-
-        # for i in range(1, 4):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1], color=pal[1], )
-
-        # for i in range(4, 7):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=pal[3], )
-
-        # for i in range(7, 10):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=lighten_color(pal[2], 1.1), )
-
-        # for i in range(10, 12):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=pal[1], )
-
-        # for i in range(12, 14):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=pal[3], )
-
-        # for i in range(14, 16):
-        #     ax.bar(str(i), c0[i][0], yerr=c0[i][1],color=lighten_color(pal[2], 1.1), )
-
-        for i in range(16, 18):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(18, 20):
-            ax.bar(
-                str(i),
-                c0[i][0],
-                yerr=c0[i][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        ax.bar(
-            "20",
-            c0[20][0],
-            yerr=c0[20][1],
-            color=pal[1],
-            ecolor=ecolor,
-        )
-
-        ax.bar(
-            "21",
-            c0[21][0],
-            yerr=c0[21][1],
-            color=pal[3],
-            ecolor=ecolor,
-        )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
-
-        ax.set_ylabel(r"-c0 (nm$^{-1}$)")
-        ax.set_xlabel(r"System")
-
-        # ax.set_xlim(0, 40)
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        # ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"spontaneous_curvature16-21{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-# f_cubic_dat = {}
-# z_cubic_dat = {}
-# msd_dat = {}
-
-# for sim in util.simulations:
-#     try:
-#         data = np.mean(lateral_pressure[sim], axis=0)
-
-#         z = data[:, 2]
-#         lp = data[:, 1]
-#         szz = data[:, 0]
-
-#         fcd = first_cubic_np(z, lp)
-#         f_cubic_dat[sim] = (
-#             first_cubic_np(z, lp, maxz=0)[0] - first_cubic_np(z, lp, minz=0)[0]
-#         ) / 2
-#         # print(first_cubic(z, lp, minz=0)[0], first_cubic(z, lp, maxz=0)[0])
-
-#         zcd = zero_cubic_np(z, lp)
-#         z_cubic_dat[sim] = zero_cubic_np(z, lp)[0]
-
-#         msd = mean_squared_deviation_np(szz)
-#         msd_dat[sim] = msd
-#         print(
-#             f"{util.system_names[sim]}\n" f"         Zero Moment (pN/nm): {zcd}\n",
-#             f"          First Moment (pN): {fcd}\n",
-#             f"Monolayer First Moment (pN): {f_cubic_dat[sim]} {first_cubic_np(z, lp, maxz=0)[0]} {first_cubic_np(z, lp, minz=0)[0]}\n",
-#             f"                MSD (kPa^2): {msd}\n",
-#             f"      Upper Leaflet Tension: {zero_cubic_np(z, lp, minz=0)}\n",
-#             f"      Lower Leaflet Tension: {zero_cubic_np(z, lp, maxz=0)}\n",
-#         )
-#     except Exception as e:
-#         print(
-#             f"{util.system_names[sim]}\n" f"{e}\n",
-#         )
-# np.save("f_cubic_dat.npy", f_cubic_dat)
-# np.save("z_cubic_dat.npy", z_cubic_dat)
-# np.save("msd_dat.npy", msd_dat)
+        # fig.clear()
+        # plt.close(fig)

@@ -38,7 +38,7 @@ def _equilibrate(args):
 def _production(args):
     target_dir = args
     os.chdir(target_dir)
-    pid = int(multiprocessing.current_process().name[-1]) % 6
+    pid = int(multiprocessing.current_process().name[-1]) % 3
     print(target_dir, pid)
 
     subprocess.run(
@@ -50,7 +50,7 @@ def _production(args):
 
 if __name__ == "__main__":
    
-    CLv_sims = [7, 8, 9, 10, 11, 12, 13, 14, 15]
+    CLv_sims = [13, 14, 15]
 
     jobs = []
 
@@ -61,4 +61,4 @@ if __name__ == "__main__":
 
     # r = process_map(_minimization, jobs, max_workers=7)
     # r = process_map(_equilibrate, jobs, max_workers=7)
-    r = process_map(_production, jobs, max_workers=6)
+    r = process_map(_production, jobs, max_workers=3)

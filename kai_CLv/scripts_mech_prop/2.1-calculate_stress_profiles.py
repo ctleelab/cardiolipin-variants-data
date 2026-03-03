@@ -1,7 +1,13 @@
 #!/usr/bin/env python
 
 """
-Scripts to copy and run stress calculations
+Scripts to copy and run stress calculations in parallel on centered and split trajectories.
+Uses LStensor method from GROMACS-LS.
+Requires tensortools.py and LStensor.py
+Runs in three stages:
+1) -s Stage: Center and split trajectories into frames for fast parallel processing
+2) -r Run: Rerun GROMACS-LS stress calculation on each frame in parallel
+3) -p Postprocess: Generate z-profiles per frame and average to get final lateral pressure profile
 """
 
 from tqdm.contrib.concurrent import process_map
@@ -51,7 +57,7 @@ def _stage(sim):
     if (stresscalc_dir / "stress.tpr").exists():
         (stresscalc_dir / "stress.tpr").unlink()
 
-    grompp_cmd = f"{util.gmxls_bin} grompp -p {top} -f {stress_mdp} -n {ndx} -o ./stress_calc/stress.tpr -c {ref_configuration} -maxwarn 10"
+    grompp_cmd = f"{util.gmxls_bin} grompp -p {top} -f {stress_mdp} -n {ndx} -o ./stress_calc/stress.tpr -c {ref_configuration} -maxwarn 10" 
     subprocess.run(grompp_cmd, shell=True, check=True, capture_output=True)
 
     ### GET NUMBERS CORRESPONDING TO INDEXES
@@ -78,7 +84,7 @@ def _stage(sim):
     original_traj = sim_dir / "production_100.trr"
     (staging_dir / "frames").mkdir(parents=True, exist_ok=True)
 
-    trjconv_cmd = f"echo '{membrane_index} {system_index}' | {util.gmxls_bin} trjconv -f {original_traj} -o {staging_dir}/frames/frame.trr -n {ndx} -center -split 5 -s ./stress_calc/stress.tpr"
+    trjconv_cmd = f"echo '{membrane_index} {system_index}' | {util.gmxls_bin} trjconv -f {original_traj} -o {staging_dir}/frames/frame.trr -n {ndx} -center -split 5 -e 400000 -s ./stress_calc/stress.tpr"
     subprocess.run(trjconv_cmd, shell=True, check=True)
 
 
@@ -127,7 +133,7 @@ def calculate_stresses(sims):
             for f in frame_files if re.search(r"frame(\d+)\.trr", str(f.name))
         ]
    
-        # for i in range(0, 40001):       # TODO: change this to not be a hardcoded number : DONE
+        # for i in range(0, 80000):       # TODO: change this to not be a hardcoded number : DONE
         for i in frame_indices:
             frame = staging_dir / f"frames/frame{i}.trr"
             
@@ -161,8 +167,17 @@ def generate_z_profiles(sims):
         frames_z_dir = stresscalc_dir / "frames_z"
         frames_z_dir.mkdir(exist_ok=True)
 
-        # TODO: change this to not be a hardcoded number
-        for i in range(0, 40001):
+        staging_dir = util.analysis_path / sim
+        # Automatically determine number of frames
+        frame_dir = staging_dir / "frames"
+        frame_files = sorted(frame_dir.glob("frame*.trr"))
+        frame_indices = [
+            int(re.search(r"frame(\d+)\.trr", str(f.name)).group(1))
+            for f in frame_files if re.search(r"frame(\d+)\.trr", str(f.name))
+        ]
+   
+        # for i in range(0, 80000):       # TODO: change this to not be a hardcoded number : DONE
+        for i in frame_indices:
             frame_stress = stresscalc_dir / f"frames/frame{i}.dat0"
             if not frame_stress.exists():
                 print(f"{frame_stress} is missing")
@@ -222,7 +237,7 @@ def average_z_profiles(sims):
                     )
                     break
         jobs.append((stresscalc_dir))
-    process_map(_average_z_worker, jobs, max_workers=12)
+    process_map(_average_z_worker, jobs, max_workers=15)
 
 
 if __name__ == "__main__":
@@ -242,7 +257,7 @@ if __name__ == "__main__":
     options = parser.parse_args()
 
     jobs = []
-    job_fragments = [5, 6, 7, 8, 9, 10, 11]
+    job_fragments = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     for sim in job_fragments:
         jobs.append(f"{sim}_small")
 

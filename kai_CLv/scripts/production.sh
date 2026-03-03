@@ -10,11 +10,11 @@ OFFSET=$(((PROCESS*NT*2)+1)) # Runs on half right nodes
 MDP_BASE="/scratch/csarto/Repos/cardiolipin-variants-data/mdps_310"
 EXTEND_TIME=1000000
 
-# gmx grompp -p system.top -f ${MDP_BASE}/step3.8_production.mdp -n index.ndx -c equilibration7.gro -o production.tpr -t equilibration7.cpt
-# gmx mdrun -nt $NT -update gpu -bonded gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride $PINSTRIDE -nstlist 100 -deffnm production 
+gmx grompp -p system.top -f ${MDP_BASE}/step3.8_production.mdp -n index.ndx -c equilibration7.gro -o production.tpr -t equilibration7.cpt
+gmx mdrun -nt $NT -update gpu -bonded gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride $PINSTRIDE -nstlist 100 -deffnm production 
 
 
-# gmx convert-tpr -s production.tpr -extend $EXTEND_TIME -o production.tpr
+gmx convert-tpr -s production.tpr -extend $EXTEND_TIME -o production.tpr
 gmx mdrun -nt $NT -update gpu -bonded gpu -gpu_id $GPU_ID -pin on -pinoffset $OFFSET -v -pinstride $PINSTRIDE -nstlist 100 -deffnm production -cpi production.cpt
 
 

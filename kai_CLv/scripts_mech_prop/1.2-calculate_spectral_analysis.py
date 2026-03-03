@@ -6,11 +6,8 @@ import MDAnalysis
 import numpy as np
 # from membrane_spectral_analysis.base import MembraneSpectralAnalysis
 from tqdm.contrib.concurrent import process_map
-
 import util
 
-# warnings.filterwarnings("ignore")
-# warnings.simplefilter("ignore")
 
 step = 2  # nm
 
@@ -44,21 +41,19 @@ jobs = []
 # Iterate over simulations to process
 # for sim in util.simulations:
 if __name__ == "__main__":
-    for sim in ['2','3','4','5','6','7','8']:
-        # print(f"Processing: {sim}")
+    for sim in util.simulations: #[1, 2, 3, 4, 12, 13, 14, 15]:
+        print(f"Processing: {sim}")
         
         gro = util.analysis_path / f"{sim}/headgroups.gro"
         print(gro)
         traj = util.analysis_path / f"{sim}/headgroups.xtc"
         print(traj)
         u = MDAnalysis.Universe(gro, traj, continuous=True)
-
-        # traj = [util.analysis_path / sim / f"po4_{i}.xtc" for i in range(1, 6)]
-        t = (u, "name PO4 PO41 PO42 GL0", util.analysis_path / f"{sim}")
-        # t = (gro, traj, "name PO4 GL0", util.analysis_path / f"{sim}")
-        # print(t)
+    
+        t = (u, "name PO4 PO41 PO42 GLC", util.analysis_path / f"{sim}")
+        # t = (gro, traj, "name PO4 GLC", util.analysis_path / f"{sim}")
         jobs.append(t)
 
     # _calculate_spectrum(jobs[0])
 
-    r = process_map(_calculate_spectrum, jobs, max_workers=24)
+    r = process_map(_calculate_spectrum, jobs, max_workers=14)

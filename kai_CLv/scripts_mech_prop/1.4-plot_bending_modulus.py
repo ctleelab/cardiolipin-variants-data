@@ -7,7 +7,6 @@
 # %%
 # %load_ext autoreload
 
-
 # %%
 # %matplotlib inline
 # %autoreload 1
@@ -15,20 +14,14 @@ import pickle
 import numpy as np
 from functools import partial
 import MDAnalysis
-
 from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy.typing as npt
-
 import pandas as pd
-
 from scipy import integrate, interpolate, stats
 from scipy.optimize import curve_fit
 from tqdm.auto import tqdm
 from tqdm.contrib.concurrent import process_map
-
-# %aimport util
 import util
 from plot_helper import *
 
@@ -36,14 +29,14 @@ from plot_helper import *
 # %%
 plot_styles = [
     ("./white_background_ctl.mplstyle", ""),
-    ("./dark_background_ctl.mplstyle", "_dark"),
+#    ("./dark_background_ctl.mplstyle", "_dark"),
 ]
 
 
 # %%
 def radial_averaging(power2D, mc, min_bin=0.001, max_bin=1, bin_width=0.001):
     """
-    Radially average the power spectrum to obtain values. Notably the natural freqeuncy unit
+    Radially average the power spectrum to obtain values. Notably the natural frequency unit
     of this function is A^-1.
 
     Args:
@@ -143,33 +136,6 @@ def radial_averaging_series(power2D, mc, min_bin=0.001, max_bin=1, bin_width=0.0
     return (bin_centers, spectra)
 
 
-# def radial_averaging_nm(power2D, mc, min_bin=0.1, max_bin=10, bin_width=0.1):
-#     x, y = np.meshgrid(mc.qx * 10, mc.qy * 10)  # convert to nm^-1
-#     r = np.sqrt(x**2 + y**2)
-#     bins = np.arange(min_bin, max_bin, bin_width)
-
-#     digitized = np.digitize(r, bins)
-#     bc = np.array(
-#         [
-#             r[digitized == i].mean() if np.count_nonzero(digitized == i) else np.nan
-#             for i in range(1, len(bins))
-#         ]
-#     )
-#     bm = np.array(
-#         [
-#             power2D[digitized == i].mean()
-#             if np.count_nonzero(digitized == i)
-#             else np.nan
-#             for i in range(1, len(bins))
-#         ]
-#     )
-
-#     bin_centers = bc[np.isfinite(bm)]
-#     bin_means = bm[np.isfinite(bm)]
-
-#     return np.column_stack((bin_centers, bin_means, bin_centers**4 * bin_means))
-
-
 def count_residues(u):
     count_dict = {}
     for residue in u.residues:
@@ -221,7 +187,6 @@ def get_compositions(sim):
     # print(util.sim_to_final_index[sim], "total lipids", total_lipids)
     return sim, raw_composition, normed_composition, s
 
-
 result = map(get_compositions, util.simulations)
 
 compositions = {}
@@ -238,6 +203,9 @@ order = [
     "CL11",
     "TOCL",
     "MLCL",
+    "POCL",
+    "MLC1",
+    "MLC2",
     "W",
     "NA",
     "CL",
@@ -258,93 +226,61 @@ for sim in util.simulations:
 
 
 # %%
-# def get_compositions(sim):
-#     top = util.sim_path / str(sim) / "system.top"
+def get_compositions(sim):
+    top = util.sim_path / str(sim) / "system.top"
 
 
-#     raw_composition = {}
-#     with open(top, 'r') as fd:
-#         molecules_flag = False
-#         for line in fd:
-#             if molecules_flag:
-#                 line = line.split(";")[0]
-#                 if line:
-#                     r, n = line.split()
-#                     if r in raw_composition:
-#                         raw_composition[r] += int(n)
-#                     else:
-#                         raw_composition[r] = int(n)
-#             else:
-#                 if "[ molecules ]" in line:
-#                     molecules_flag = True
+    raw_composition = {}
+    with open(top, 'r') as fd:
+        molecules_flag = False
+        for line in fd:
+            if molecules_flag:
+                line = line.split(";")[0]
+                if line:
+                    r, n = line.split()
+                    if r in raw_composition:
+                        raw_composition[r] += int(n)
+                    else:
+                        raw_composition[r] = int(n)
+            else:
+                if "[ molecules ]" in line:
+                    molecules_flag = True
 
-#     total_lipids = 0
-#     for lipid in util.lipid_names:
-#         if lipid in raw_composition:
-#             total_lipids += raw_composition[lipid]
+    total_lipids = 0
+    for lipid in util.lipid_names:
+        if lipid in raw_composition:
+            total_lipids += raw_composition[lipid]
 
-#     normed_composition = {}
-#     s = ""
-#     for lipid in util.lipid_names:
-#         if lipid in raw_composition:
-#             s += f"{lipid}: {raw_composition[lipid]/total_lipids:0.2f}; "
-#             normed_composition[lipid] = raw_composition[lipid] / total_lipids
-#         else:
-#             s += f"{lipid}: {0:0.2f}; "
-#             normed_composition[lipid] = 0
-#     # print(util.sim_to_final_index[sim], "total lipids", total_lipids)
-#     return sim, raw_composition, normed_composition, s
-
-
-# result = map(get_compositions, util.simulations)
-
-# import pandas as pd
-
-# compositions = {}
-# lipid_names = ["POPC", "DOPC", "POPE", "DOPE", "CDL1", "CDL2", "POPG", "DOPG"]
-# print(lipid_names)
-# for sim, raw, normed, s in result:
-#     tmp = f"System {util.sim_to_final_index[sim]}, "
-#     for lipid in lipid_names:
-#         if lipid in raw:
-#             tmp += f"{raw[lipid]}, "
-#         else:
-#             tmp += f"0, "
-#     print(tmp)
-#     # compositions[sim, "raw_composition"] = raw
-#     # compositions[sim, "normed_composition"] = normed
+    normed_composition = {}
+    s = ""
+    for lipid in util.lipid_names:
+        if lipid in raw_composition:
+            s += f"{lipid}: {raw_composition[lipid]/total_lipids:0.2f}; "
+            normed_composition[lipid] = raw_composition[lipid] / total_lipids
+        else:
+            s += f"{lipid}: {0:0.2f}; "
+            normed_composition[lipid] = 0
+    # print(util.sim_to_final_index[sim], "total lipids", total_lipids)
+    return sim, raw_composition, normed_composition, s
 
 
-# %% [markdown]
-# ## Defining Statistical Inefficiency
+result = map(get_compositions, util.simulations)
 
-# %% [markdown]
-# Given a sequence of measurements $A_i$ sampled from a timeseries, we must investigate the degree of correlation to estimate the sampling error. We estimate the error by quantifying the statistical inefficiency.
-#
-# We start by computing the block averaged values, $\langle A\rangle_b$ over a range of block lengths $t_b$,
-# $$\langle A\rangle_b = \frac{1}{t_b} \sum_{i=1}^{t_b} A_i.$$
-#
-# As the number of steps increases, we expect that the block averages become uncorrelated. The variance of block averages $\sigma^2(\langle A\rangle_b)$,
-# $$\sigma^2(\langle A\rangle_b) = \frac{1}{n_b}\sum_{b=1}^{n_b} (\langle A\rangle_b - \langle A_i\rangle)^2,$$
-# becomes inversely proportional to $t_b$ as the block averages become uncorrelated.
-#
-# At the uncorrelated limit, the statistical inefficiency is given by,
-# $$ s = \lim_{t_b\rightarrow \infty} \frac{t_b \sigma^2(\langle A\rangle_b)}{\sigma^2(A)}.$$
-#
-# The 'true' standard deviation of the average value is then related to the traditional standard deviation by,
-# $$\sigma_{\langle A\rangle} \approx \sigma \sqrt{\frac{s}{M}}.$$
 
-# %% [markdown]
-# ## Setting up parametric error analysis
+compositions = {}
+lipid_names = util.lipid_names
+print(lipid_names)
+for sim, raw, normed, s in result:
+    tmp = f"System {util.simulations}, "
+    for lipid in lipid_names:
+        if lipid in raw:
+            tmp += f"{raw[lipid]}, "
+        else:
+            tmp += f"0, "
+    print(tmp)
+    # compositions[sim, "raw_composition"] = raw
+    # compositions[sim, "normed_composition"] = normed
 
-# %% [markdown]
-# Given a sequence of evenly space measurements ${X_1, X_2,\ldots, X_T}$ along a trajectory, the sample mean $m_X$ and sample variance $s^2_X$ is given by
-#
-# $$m_X = \frac{1}{T} \sum_{i=1}^{T}X_i,$$
-# $$s^2_X = \frac{1}{T-1}\sum_{i=1}^{T}(X_i - m_X)^2.$$
-#
-# The error of the mean can be estimated using $\delta X = s_X / \sqrt{T}$ if the data are uncorrelated. Since the measurements are sampled from a dynamical trajectory, there is no guarantee that there is no correlation.
-#
 
 # %% [markdown]
 # ## Kc Bending Modulus
@@ -468,8 +404,9 @@ curr_fig_path = Path("Figures/amplitude_si")
 curr_fig_path.mkdir(parents=True, exist_ok=True)
 
 ## COMPUTE STATISTICAL INEFFICIENCY OF WAVE NUMBERS UP TO max_q
+discarded = 10
 max_q = 4
-discards = np.arange(0, 60, 10)
+discards = np.arange(0, 60, discarded)
 blocks = np.arange(1, 2**8 + 1, 1)
 
 cmap = mpl.cm.get_cmap("viridis")
@@ -521,15 +458,9 @@ for sim in util.simulations:
 
 
 # %% [markdown]
-# Conclude that the wavenumbers appear to equilibrate rapidly and we can keep the majority of the trajectory. Henceforth we will discard 10% from the beginning.
+# If the wavenumbers appear to equilibrate rapidly, we can keep the majority of the trajectory and discard 10% from the beginning.
 
-# %% [markdown]
-# #### Block averaging of amplitudes
-
-# %% [markdown]
-# The correlation time of the squared standard error of the mean should follow such a trend:
-# $$\frac{\delta X^2_b}{\delta X^2_1} = \frac{1+c_t}{1-c_t} - \frac{2*c_t}{b} * \frac{1-c^b_t}{(1-c_t)^2}$$
-
+discarded = 10
 
 # %%
 def correlation_time_sqrt(b, tau):
@@ -546,7 +477,6 @@ def correlation_time(b, tau):
 
 # %%
 # Discard first X% for all trajectories
-discard = 10
 max_q_dict = {}
 blocks = np.arange(1, 2**9 + 1, 1)
 
@@ -565,7 +495,7 @@ for sim in util.simulations:
     low_q_data = qfour_spectra[sim][:, 0:max_q]
     # low_q_data = spectra[sim][1][:, 0:max_q]
 
-    _, remainder = np.split(low_q_data, [int(discard / 100 * len(low_q_data))])
+    _, remainder = np.split(low_q_data, [int(discarded / 100 * len(low_q_data))])
 
     block_mean[sim] = util.nd_block_average(
         remainder, axis=0, func=np.mean, blocks=blocks
@@ -731,8 +661,7 @@ show_figs = False
 curr_fig_path = Path("Figures/height_spectra_kc")
 curr_fig_path.mkdir(parents=True, exist_ok=True)
 
-# # Discard first X% for all trajectories
-discard = 10
+# # Discarded first X% for all trajectories
 max_q = 100
 
 for _, sim in enumerate(util.simulations):
@@ -742,7 +671,7 @@ for _, sim in enumerate(util.simulations):
     low_q_data = qfour_spectra[sim][:, 0:max_q]
     # low_q_data = spectra[sim][1][:, 0:max_q]
 
-    _, remainder = np.split(low_q_data, [int(discard / 100 * len(low_q_data))])
+    _, remainder = np.split(low_q_data, [int(discarded / 100 * len(low_q_data))])
 
     # Convert to nm^-1
     q = spectra[sim][0][0:max_q] * 10
@@ -860,7 +789,7 @@ for style, style_ext in plot_styles:
             ecolor = "black"
         fig, ax = plt.subplots(1, 1, figsize=(8, 5))
 
-        for i in range(0, 4):
+        for i in range(0, 5):
             ax.barh(
                 str(i),
                 kc_mean_std[util.simulations[i]][0],
@@ -870,7 +799,7 @@ for style, style_ext in plot_styles:
                 height=0.8,
             )
 
-        for i in range(4, 8):
+        for i in range(5, 10):
             ax.barh(
                 str(i),
                 kc_mean_std[util.simulations[i]][0],
@@ -880,88 +809,17 @@ for style, style_ext in plot_styles:
                 height=0.8,
             )
 
-        # for i in range(7, 10):
-        #     ax.barh(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         xerr=kc_mean_std[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
+        for i in range(10, 15):
+            ax.barh(
+                str(i),
+                kc_mean_std[util.simulations[i]][0],
+                xerr=kc_mean_std[util.simulations[i]][1],
+                color=lighten_color(pal[2], 1.1),
+                ecolor=ecolor,
+                height=0.8,
+            )
 
-        # for i in range(10, 12):
-        #     ax.barh(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         xerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[1],
-        #         height=0.8,
-        #     )
 
-        # for i in range(12, 14):
-        #     ax.barh(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         xerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[3],
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # for i in range(14, 16):
-        #     ax.barh(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         xerr=kc_mean_std[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # for i in range(16, 18):
-        #     ax.barh(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         xerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[1],
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # for i in range(18, 20):
-        #     ax.barh(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         xerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[3],
-        #         ecolor=ecolor,
-        #         height=0.8,
-        #     )
-
-        # ax.barh(
-        #     "20",
-        #     kc_mean_std[util.simulations[20]][0],
-        #     xerr=kc_mean_std[util.simulations[20]][1],
-        #     color=pal[1],
-        #     ecolor=ecolor,
-        #     height=0.8,
-        # )
-
-        # ax.barh(
-        #     "21",
-        #     kc_mean_std[util.simulations[21]][0],
-        #     xerr=kc_mean_std[util.simulations[21]][1],
-        #     color=pal[3],
-        #     ecolor=ecolor,
-        #     height=0.8,
-        # )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
 
         ax.set_xlabel(r"$K_c$ ($k_BT$)")
         ax.set_ylabel(r"System")
@@ -1014,104 +872,41 @@ for style, style_ext in plot_styles:
                 yerr=kc_mean_std[util.simulations[i]][1],
                 color=pal[1],
                 ecolor=ecolor,
+                label = "mix+CL11"
             )
 
-        for i in range(4, 8):
+        for i in range(4, 11):
             ax.bar(
                 str(i),
                 kc_mean_std[util.simulations[i]][0],
                 yerr=kc_mean_std[util.simulations[i]][1],
                 color=pal[3],
                 ecolor=ecolor,
+                label=f"100% {[next(iter(util.system_compositions[i]))]}"
             )
 
-        # for i in range(7, 10):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #         ecolor=ecolor,
-        #     )
+        for i in range(11, 15):
+            ax.bar(
+                str(i),
+                kc_mean_std[util.simulations[i]][0],
+                yerr=kc_mean_std[util.simulations[i]][1],
+                color=lighten_color(pal[2], 1.1),
+                ecolor=ecolor,
+                label = "mix+POCL"
+            )
 
-        # for i in range(10, 12):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[1],
-        #         ecolor=ecolor,
-        #     )
-
-        # for i in range(12, 14):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[3],
-        #         ecolor=ecolor,
-        #     )
-
-        # for i in range(14, 16):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #         ecolor=ecolor,
-        #     )
-
-        # for i in range(16, 18):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[1],
-        #         ecolor=ecolor,
-        #     )
-
-        # for i in range(18, 20):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[3],
-        #         ecolor=ecolor,
-        #     )
-
-        # ax.bar(
-        #     "20",
-        #     kc_mean_std[util.simulations[20]][0],
-        #     yerr=kc_mean_std[util.simulations[20]][1],
-        #     color=pal[1],
-        #     ecolor=ecolor,
-        # )
-
-        # ax.bar(
-        #     "21",
-        #     kc_mean_std[util.simulations[21]][0],
-        #     yerr=kc_mean_std[util.simulations[21]][1],
-        #     color=pal[3],
-        #     ecolor=ecolor,
-        # )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
 
         ax.set_ylabel(r"$K_c$ ($k_BT$)")
         ax.set_xlabel(r"System")
 
-        ax.set_ylim(0, 25)
-        ax.set_yticks(np.arange(0, 30, 5))
+        # # ax.set_ylim(0, 25)
+        # ax.set_yticks(np.arange(0, 30, 5))
 
         # ax.set_xticklabels(
         #     ax.get_xticks(),
         # )
 
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
+        x_ticks_labels = [f"{sim}" for sim in range(1,16)]
 
         # Set number of ticks for x-axis
         # ax.set_xticks(range(21))
@@ -1122,6 +917,8 @@ for style, style_ext in plot_styles:
         ax.spines["right"].set_visible(False)
         # ax.spines["left"].set_visible(False)
         # ax.spines["bottom"].set_visible(False)
+
+        plt.legend(loc="lower right", fontsize="small")
 
         fig.tight_layout()
 
@@ -1134,423 +931,3 @@ for style, style_ext in plot_styles:
         plt.close(fig)
 
 
-# %%
-show_figs = True
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(3, 3))
-
-        for i in range(0, 4):
-            ax.bar(
-                str(i),
-                kc_mean_std[util.simulations[i]][0],
-                yerr=kc_mean_std[util.simulations[i]][1],
-                color=pal[1],
-                ecolor=ecolor,
-            )
-
-        for i in range(4, 8):
-            ax.bar(
-                str(i),
-                kc_mean_std[util.simulations[i]][0],
-                yerr=kc_mean_std[util.simulations[i]][1],
-                color=pal[3],
-                ecolor=ecolor,
-            )
-
-        # for i in range(7, 10):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #         ecolor=ecolor,
-        #     )
-
-        # for i in range(10, 12):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[1],
-        #     )
-
-        # for i in range(12, 14):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[3],
-        #     )
-
-        # for i in range(14, 16):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #     )
-
-        # for i in range(16, 18):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[1],
-        #     )
-
-        # for i in range(18, 20):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[3],
-        #     )
-
-        # ax.bar(
-        #     "20",
-        #     kc_mean_std[util.simulations[20]][0],
-        #     yerr=kc_mean_std[util.simulations[20]][1],
-        #     color=pal[1],
-        # )
-
-        # ax.bar(
-        #     "21",
-        #     kc_mean_std[util.simulations[21]][0],
-        #     yerr=kc_mean_std[util.simulations[21]][1],
-        #     color=pal[3],
-        # )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
-
-        ax.set_ylabel(r"$K_c$ ($k_BT$)")
-        ax.set_xlabel(r"System")
-
-        ax.set_ylim(0, 25)
-        ax.set_yticks(np.arange(0, 30, 5))
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        # ax.spines["left"].set_visible(False)
-        # ax.spines["bottom"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"estimated_kcs1-9{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = True
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-        fig, ax = plt.subplots(1, 1, figsize=(3, 3))
-        for i in range(0, 4):
-            ax.bar(
-                str(i),
-                kc_mean_std[util.simulations[i]][0],
-                yerr=kc_mean_std[util.simulations[i]][1],
-                color=pal[1],
-            )
-
-        for i in range(4, 8):
-            ax.bar(
-                str(i),
-                kc_mean_std[util.simulations[i]][0],
-                yerr=kc_mean_std[util.simulations[i]][1],
-                color=pal[3],
-            )
-
-        # for i in range(7, 10):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #     )
-
-        # for i in range(10, 12):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[1],
-        #         ecolor=ecolor,
-        #     )
-
-        # for i in range(12, 14):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[3],
-        #         ecolor=ecolor,
-        #     )
-
-        # for i in range(14, 16):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #         ecolor=ecolor,
-        #     )
-
-        # for i in range(16, 18):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[1],
-        #     )
-
-        # for i in range(18, 20):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[3],
-        #     )
-
-        # ax.bar(
-        #     "20",
-        #     kc_mean_std[util.simulations[20]][0],
-        #     yerr=kc_mean_std[util.simulations[20]][1],
-        #     color=pal[1],
-        # )
-
-        # ax.bar(
-        #     "21",
-        #     kc_mean_std[util.simulations[21]][0],
-        #     yerr=kc_mean_std[util.simulations[21]][1],
-        #     color=pal[3],
-        # )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
-
-        ax.set_ylabel(r"$K_c$ ($k_BT$)")
-        ax.set_xlabel(r"System")
-
-        ax.set_ylim(0, 25)
-        ax.set_yticks(np.arange(0, 30, 5))
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        # ax.spines["left"].set_visible(False)
-        # ax.spines["bottom"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"estimated_kcs10-15{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-show_figs = True
-curr_fig_path = Path("Figures")
-curr_fig_path.mkdir(parents=True, exist_ok=True)
-
-
-for style, style_ext in plot_styles:
-    with plt.style.context(style):
-        if style_ext:
-            ecolor = "white"
-        else:
-            ecolor = "black"
-
-        fig, ax = plt.subplots(1, 1, figsize=(3, 3))
-
-        for i in range(0, 4):
-            ax.bar(
-                str(i),
-                kc_mean_std[util.simulations[i]][0],
-                yerr=kc_mean_std[util.simulations[i]][1],
-                color=pal[1],
-            )
-
-        for i in range(4, 8):
-            ax.bar(
-                str(i),
-                kc_mean_std[util.simulations[i]][0],
-                yerr=kc_mean_std[util.simulations[i]][1],
-                color=pal[3],
-            )
-
-        # for i in range(7, 10):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #     )
-
-        # for i in range(10, 12):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[1],
-        #     )
-
-        # for i in range(12, 14):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[3],
-        #     )
-
-        # for i in range(14, 16):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=lighten_color(pal[2], 1.1),
-        #     )
-
-        # for i in range(16, 18):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations[i]][0],
-        #         yerr=kc_mean_std[util.simulations[i]][1],
-        #         color=pal[1],
-        #         ecolor=ecolor,
-        #     )
-
-        # for i in range(18, 20):
-        #     ax.bar(
-        #         str(i),
-        #         kc_mean_std[util.simulations][0],
-        #         yerr=kc_mean_std[util.simulations][1],
-        #         color=pal[3],
-        #         ecolor=ecolor,
-        #     )
-
-        # ax.bar(
-        #     "20",
-        #     kc_mean_std[util.simulations][0],
-        #     yerr=kc_mean_std[util.simulations][1],
-        #     color=pal[1],
-        #     ecolor=ecolor,
-        # )
-
-        # ax.bar(
-        #     "21",
-        #     kc_mean_std[util.simulations][0],
-        #     yerr=kc_mean_std[util.simulations][1],
-        #     color=pal[3],
-        #     ecolor=ecolor,
-        # )
-
-        # ax.axhline(2.5, color="k")
-        # ax.axhline(5.5, color="k")
-        # ax.axhline(8.5, color="k")
-        # ax.axhline(14.5, color="k")
-        # ax.axhline(18.5, color="k")
-
-        ax.set_ylabel(r"$K_c$ ($k_BT$)")
-        ax.set_xlabel(r"System")
-
-        ax.set_ylim(0, 25)
-        ax.set_yticks(np.arange(0, 30, 5))
-
-        # ax.set_xticklabels(
-        #     ax.get_xticks(),
-        # )
-
-        # x_ticks_labels = [f"{sim}" for sim in range(1,22)]
-
-        # Set number of ticks for x-axis
-        # ax.set_xticks(range(21))
-        # Set ticks labels for x-axis
-        # ax.set_xticklabels(x_ticks_labels)
-
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        # ax.spines["left"].set_visible(False)
-        # ax.spines["bottom"].set_visible(False)
-
-        fig.tight_layout()
-
-        save_fig(fig, curr_fig_path / f"estimated_kcs16-21{style_ext}")
-
-        if show_figs:
-            plt.show()
-
-        fig.clear()
-        plt.close(fig)
-
-
-# %%
-### AREA CALCULATION
-# areas = {}
-
-# for sim in util.simulations:
-#     gro = util.analysis_path / f"{sim}/po4_only.gro"
-#     traj = util.analysis_path / f"{sim}/po4_all.xtc"
-
-#     u = MDAnalysis.Universe(gro, str(traj), refresh_offsets=True)
-#     dims = [u.dimensions[0] for ts in u.trajectory]
-#     print(
-#         f"{sim}: mean {np.mean(dims)}, min {np.min(dims)}, max {np.max(dims)} Angstroms"
-#     )
-#     areas[sim] = np.mean(dims) ** 2
-
-
-# %%

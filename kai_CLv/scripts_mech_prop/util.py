@@ -1,7 +1,22 @@
-import numpy as np
+from tokenize import Double
+import MDAnalysis as mda
+from MDAnalysis.analysis.leaflet import LeafletFinder, optimize_cutoff
 
+import re
 from pathlib import Path
+import numpy as np
+import numpy.typing as npt
 
+from typing import Tuple, Callable, List
+
+import warnings
+
+import math
+#from scipy import stats
+from scipy.stats import sem
+from functools import partial
+
+# simulations = [5, 6, 7, 8, 9, 10, 11]
 simulations = [
     1,
     2,
@@ -99,8 +114,7 @@ system_compositions = {
 }
 
 scratch_path = Path("/scratch/csarto/kai_CLv/systems/")
-sim_path = scratch_path     # Temporary simulations path
-#sim_path = Path("/data/csarto/kai_CLv/systems")
+sim_path = Path("/data/csarto/kai_CLv/systems/")   
 analysis_path = Path("/scratch/csarto/kai_CLv/analysis/")
 script_path = Path("/scratch/csarto/Repos/cardiolipin-variants-data/kai_CLv/scripts_mech_prop/")
 mdp_path = Path("/scratch/csarto/Repos/cardiolipin-variants-data/mdps_310/")
