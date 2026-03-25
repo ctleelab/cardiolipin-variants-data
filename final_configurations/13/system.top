@@ -1,0 +1,19 @@
+#include "../../toppar/martini_v3.0_v2/martini.itp"
+
+[ system ]
+; name
+INSANE! Membrane UpperLeaflet>M3.CL10:M3.POCL:M3.TOCL:M3.MLCL=23.0:20.0:56.0:1.0 LowerLeaflet>M3.CL10:M3.POCL:M3.TOCL:M3.MLCL=23.0:20.0:56.0:1.0
+
+
+[ molecules ]
+; name  number
+CL10           621
+POCL           540
+TOCL          1514
+MLCL            27
+CL10           621
+POCL           540
+TOCL          1514
+MLCL            27
+W           255493
+NA           10808

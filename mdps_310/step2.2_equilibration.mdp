@@ -44,6 +44,6 @@ ref_p                    = 1.0  1.0     ; semi-isotropic requires x/y and z
 ; GENERATE VELOCITIES FOR STARTUP RUN:
 gen_vel                  = yes
 gen_temp                 = 340.0
-gen_seed                 = 9122269091
+gen_seed                 = -1
 
 refcoord_scaling         = all
