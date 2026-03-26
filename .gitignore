@@ -133,7 +133,6 @@ dmypy.json
 *.edr
 *.log
 *.tpr
-*.gro
 *.cpt
 *.xvg
 *.png
