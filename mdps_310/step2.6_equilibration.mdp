@@ -1,4 +1,4 @@
-; Equilibration with restraints (20) on the z axis of the first bead (GL0, check .itp)
+; Equilibration with restraints (5) on the z axis of the first bead (GL0, check .itp)
 ; Timestep 20.0 fs * 5000000 steps = 100 ns
 
 define                   = -DBILAYER_LIPIDHEAD_FC=5
