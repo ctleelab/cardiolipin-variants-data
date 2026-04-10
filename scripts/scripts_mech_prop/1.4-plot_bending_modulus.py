@@ -225,63 +225,6 @@ for sim in util.simulations:
     print(temp_str)
 
 
-# %%
-def get_compositions(sim):
-    top = util.sim_path / str(sim) / "system.top"
-
-
-    raw_composition = {}
-    with open(top, 'r') as fd:
-        molecules_flag = False
-        for line in fd:
-            if molecules_flag:
-                line = line.split(";")[0]
-                if line:
-                    r, n = line.split()
-                    if r in raw_composition:
-                        raw_composition[r] += int(n)
-                    else:
-                        raw_composition[r] = int(n)
-            else:
-                if "[ molecules ]" in line:
-                    molecules_flag = True
-
-    total_lipids = 0
-    for lipid in util.lipid_names:
-        if lipid in raw_composition:
-            total_lipids += raw_composition[lipid]
-
-    normed_composition = {}
-    s = ""
-    for lipid in util.lipid_names:
-        if lipid in raw_composition:
-            s += f"{lipid}: {raw_composition[lipid]/total_lipids:0.2f}; "
-            normed_composition[lipid] = raw_composition[lipid] / total_lipids
-        else:
-            s += f"{lipid}: {0:0.2f}; "
-            normed_composition[lipid] = 0
-    # print(util.sim_to_final_index[sim], "total lipids", total_lipids)
-    return sim, raw_composition, normed_composition, s
-
-
-result = map(get_compositions, util.simulations)
-
-
-compositions = {}
-lipid_names = util.lipid_names
-print(lipid_names)
-for sim, raw, normed, s in result:
-    tmp = f"System {util.simulations}, "
-    for lipid in lipid_names:
-        if lipid in raw:
-            tmp += f"{raw[lipid]}, "
-        else:
-            tmp += f"0, "
-    print(tmp)
-    # compositions[sim, "raw_composition"] = raw
-    # compositions[sim, "normed_composition"] = normed
-
-
 # %% [markdown]
 # ## Kc Bending Modulus
 
