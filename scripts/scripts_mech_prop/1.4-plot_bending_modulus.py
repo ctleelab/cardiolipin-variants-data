@@ -547,14 +547,9 @@ for style, style_ext in plot_styles:
             # Fit kcs to bootstrap samples
             unscaled_kcs = 1.0 / np.mean(boot, axis=0)
 
-            # CDL2 systems were re-run with a Gromacs version without vbt issue
+            #
             kcs = unscaled_kcs
-            # if sim not in [16, 17, 19, 20, 21, 22, 23, 24]:
-            #     kcs = unscaled_kcs * 1.2
-            # else:
-            #     kcs = unscaled_kcs
-
-            ### SCALE 120% for VBT contribution...
+        
             kc_mean_std[sim] = [np.mean(kcs), np.std(kcs)]
             unscaled_kc_mean_std[sim] = [np.mean(unscaled_kcs), np.std(unscaled_kcs)]
 
