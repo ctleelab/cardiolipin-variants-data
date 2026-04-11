@@ -178,22 +178,6 @@ else:
     with open(lp_fd, "wb") as handle:
         pickle.dump(lateral_pressure, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
-        # 0-20000 frames in each trajectory
-        for i, j in enumerate(range(1, frames+1)):
-            fd = Path(util.analysis_path / f"{sim}/stress_calc/frames/frame{j}.dat0")
-            field = LStensor(2)
-            field.g_loaddata(files=[fd], bAvg="avg")
-            stress_tensor = field.data_grid * 100  # Convert to kPa from 10^5 Pa
-            # Sxx Sxy Sxz Syx Syy Syz Szx Szy Szz
-            # 0               4               8
-
-            pXY = -0.5 * (stress_tensor[:, 0] + stress_tensor[:, 4]).reshape(-1, 1)
-            pN = (-stress_tensor[:, 8]).reshape(-1, 1)
-            lp = pXY - pN
-            z = (
-                np.arange(field.nz) * field.dz - (field.nz - 1) * field.dz / 2
-            ).reshape(-1, 1)
-
     # WRITE LP TO PICKLE
             
 
