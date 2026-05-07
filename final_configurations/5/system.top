@@ -1,0 +1,13 @@
+#include "../../toppar/martini_v3.0_v2/martini.itp"
+
+[ system ]
+; name
+INSANE! Membrane UpperLeaflet>M3.CL10=100.0 LowerLeaflet>M3.CL10=100.0
+
+
+[ molecules ]
+; name  number
+CL10          2704
+CL10          2704
+W           255517
+NA           10816

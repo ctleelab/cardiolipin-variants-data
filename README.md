@@ -1,4 +1,4 @@
-# cardilipin-variants-data
+# cardiolipin-variants-data
 
 Pixi is a reproducible package and environment manager 
 

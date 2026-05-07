@@ -1,0 +1,13 @@
+#include "../../toppar/martini_v3.0_v2/martini.itp"
+
+[ system ]
+; name
+INSANE! Membrane UpperLeaflet>M3.POCL=100.0 LowerLeaflet>M3.POCL=100.0
+
+
+[ molecules ]
+; name  number
+POCL           361
+POCL           361
+W            37646
+NA            1444

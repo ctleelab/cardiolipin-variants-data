@@ -1,0 +1,47 @@
+; Equilibration with restraints (5) on the z axis of the first bead (GL0, check .itp)
+; Timestep 20.0 fs * 5000000 steps = 100 ns
+
+define                   = -DBILAYER_LIPIDHEAD_FC=5
+integrator               = md
+tinit                    = 0.0
+dt                       = 0.020
+nsteps                   = 5000000
+
+nstlog                   = 1000 
+nstenergy                = 1000
+nstxout-compressed       = 1000
+compressed-x-precision   = 100
+
+cutoff-scheme            = Verlet
+nstlist                  = 20
+pbc                      = xyz
+verlet-buffer-tolerance  = 0.005
+
+epsilon_r                = 15
+coulombtype              = reaction-field
+rcoulomb                 = 1.1
+vdw_type                 = cutoff
+vdw-modifier             = Potential-shift-verlet
+rvdw                     = 1.1
+
+; Center of mass removal
+comm-mode                = Linear
+nstcomm                  = 100
+comm-grps                = Solvent Bilayer
+
+tcoupl                   = v-rescale
+tc-grps                  = Solvent Bilayer
+tau_t                    = 1.0 1.0          ; one value per group
+ref_t                    = 310.0 310.0      ; one value per group
+
+; Pressure coupling:
+Pcoupl                   = c-rescale
+Pcoupltype               = semi-isotropic
+tau_p                    = 4.0
+compressibility          = 3e-4 3e-4    ; semi-isotropic requires x/y and z
+ref_p                    = 1.0  1.0     ; semi-isotropic requires x/y and z
+
+; GENERATE VELOCITIES FOR STARTUP RUN:
+gen_vel                  = no
+
+refcoord_scaling         = all

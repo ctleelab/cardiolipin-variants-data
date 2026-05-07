@@ -1,0 +1,13 @@
+#include "../../toppar/martini_v3.0_v2/martini.itp"
+
+[ system ]
+; name
+INSANE! Membrane UpperLeaflet>M3.MLC2=100.0 LowerLeaflet>M3.MLC2=100.0
+
+
+[ molecules ]
+; name  number
+MLC2           361
+MLC2           361
+W            37666
+NA            1444
