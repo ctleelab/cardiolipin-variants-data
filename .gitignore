@@ -141,3 +141,8 @@ dmypy.json
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+#ignoring systems
+scripts/to_delete/
+scripts/analysis/
+systems/
