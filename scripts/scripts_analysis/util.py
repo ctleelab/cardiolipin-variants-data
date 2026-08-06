@@ -2,21 +2,21 @@
 from pathlib import Path
 
 simulations = [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
+    # 1,
+    # 2,
+    # 3,
+    # 4,
+    # 5,
+    # 6,
     7,
     8,
     9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15
+    # 10,
+    # 11,
+    # 12,
+    # 13,
+    # 14,
+    # 15
 ]
 
 system_compositions = {
@@ -98,12 +98,12 @@ system_compositions = {
 }
 
 scratch_path = Path("/home/csarto/scratch/CLv/systems/")
-sim_path = Path("/home/csarto/data/CLv/systems")
-analysis_path = Path("/home/csarto/scratch/CLv/analysis/")
+sim_path = Path("/home/casakurai/data/CDL-force-field-validation/systems/Martini3")
+analysis_path = Path("/home/casakurai/data/CDL-force-field-validation/systems/JCB_2026_simulations")
 mdp_path = Path("/home/csarto/scratch/Repos/cardiolipin-variants-data/mdps_310/")
 
-membrane_sel = "resname CL10 CL11 TOCL MLCL POCL MLC1 MLC2"
-lipid_names = {"CL10", "CL11", "TOCL", "MLCL", "POCL", "MLC1", "MLC2"}
+membrane_sel = "resname  TOCL MLCL POCL MLC1"
+lipid_names = { "TOCL", "MLCL", "POCL", "MLC1"}
 phosphates_sel = "name PO41 PO42 GLC" # Consider calling this headgroups as it accounts for phosphates and GLC from Cardiolipin
 
 def count_residues(u):

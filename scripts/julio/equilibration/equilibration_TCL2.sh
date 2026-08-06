@@ -1,0 +1,40 @@
+#!/bin/bash
+#SBATCH --job-name=equilibration-Tcl2
+#SBATCH --output=slurm-%j.out
+#SBATCH --error=slurm-%j.err
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:1
+#SBATCH --nodelist=surubi
+#SBATCH --cpus-per-task=12
+#SBATCH --time=24:00:00
+
+#equilibration step:the main file step2.2_equilibration.mdp
+set -ex
+module purge
+module load gromacs/2025.2-cuda-13
+
+systems='/scratch/mola/julio/cardiolipin-variants-data/systems'
+mdps='/scratch/mola/julio/cardiolipin-variants-data/mdps_310'
+
+
+# step2.5
+
+# gmx grompp -f ${mdps}/step2.5_equilibration.mdp -t ${systems}/TCL2_3equilibration.cpt -c ${systems}/TCL2_3equilibration.gro -r ${systems}/TCL2_3equilibration.gro -p ${systems}/TCL2-100.top -n ${systems}/TCL2_index.ndx -o ${systems}/TCL2_4equilibration.tpr
+# gmx mdrun -deffnm ${systems}/TCL2_4equilibration -v
+
+# step2.6
+
+
+gmx grompp -f ${mdps}/step2.6_equilibration.mdp -t ${systems}/TCL2_4equilibration.cpt -c ${systems}/TCL2_4equilibration.gro -r ${systems}/TCL2_4equilibration.gro -p ${systems}/TCL2-100.top -n ${systems}/TCL2_index.ndx -o ${systems}/TCL2_5equilibration.tpr
+gmx mdrun -deffnm ${systems}/TCL2_5equilibration -v
+
+
+ 
+# step2.7
+
+gmx grompp -f ${mdps}/step2.7_equilibration.mdp -t ${systems}/TCL2_5equilibration.cpt -c ${systems}/TCL2_5equilibration.gro -r ${systems}/TCL2_5equilibration.gro -p ${systems}/TCL2-100.top -n ${systems}/TCL2_index.ndx -o ${systems}/TCL2_6equilibration.tpr
+gmx mdrun -deffnm ${systems}/TCL2_6equilibration -v
+
+
+
+ 

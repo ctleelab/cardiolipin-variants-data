@@ -165,3 +165,4 @@ main_continue.sh
 settings.json
 .TCL2_equilibration.xtc_offsets.lock
 .TCL2_equilibration.xtc_offsets.npz
+step4_stress.mdp
