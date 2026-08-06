@@ -9,6 +9,7 @@ from tqdm.contrib.concurrent import process_map
 import util
 
 
+
 step = 2  # nm
 
 
@@ -41,16 +42,16 @@ jobs = []
 # Iterate over simulations to process
 # for sim in util.simulations:
 if __name__ == "__main__":
-    for sim in util.simulations: #[1, 2, 3, 4, 12, 13, 14, 15]:
+    for sim in util.simulations: #[1,2,3]:
         print(f"Processing: {sim}")
         
         gro = util.analysis_path / f"{sim}/headgroups.gro"
         print(gro)
         traj = util.analysis_path / f"{sim}/headgroups.xtc"
         print(traj)
-        u = MDAnalysis.Universe(gro, traj, continuous=True)
+        u = MDAnalysis.Universe(gro, traj, continuous=True)s
     
-        t = (u, "name PO4 PO41 PO42 GLC", util.analysis_path / f"{sim}")
+        t = (u, util.phosphates_sel, util.analysis_path / f"{sim}")
         # t = (gro, traj, "name PO4 GLC", util.analysis_path / f"{sim}")
         jobs.append(t)
 

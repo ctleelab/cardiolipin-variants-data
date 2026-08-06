@@ -32,6 +32,11 @@ plot_styles = [
 #    ("./dark_background_ctl.mplstyle", "_dark"),
 ]
 
+topology_files = {
+    1: "TLCL.top",
+    2: "TCL1.top",
+    3: "TCL2.top",
+}
 
 # %%
 def radial_averaging(power2D, mc, min_bin=0.001, max_bin=1, bin_width=0.001):
@@ -152,7 +157,7 @@ def count_residues(u):
 
 # %%
 def get_compositions(sim):
-    top = util.sim_path / str(sim) / "system.top"
+    top = util.sim_path / str(sim) / topology_files[sim]
 
     raw_composition = {}
     with open(top, "r") as fd:
@@ -199,13 +204,9 @@ for sim, raw, normed, s in result:
 
 # %%
 order = [
-    "CL01",
-    "CL11",
-    "TOCL",
-    "MLCL",
-    "POCL",
-    "MLC1",
-    "MLC2",
+    "TLCL",
+    "TCL1",
+    "TCL2",
     "W",
     "NA",
     "CL",
@@ -249,7 +250,7 @@ def fit_kc_from_power(
 
 # %%
 # Override and recompute even if spectra pickle exists
-spectra_compute_override = False
+spectra_compute_override = True
 
 suffix = "_2nm"
 
@@ -262,7 +263,7 @@ if spectra_fd.exists() and not spectra_compute_override:
     print("Loaded spectra from cache!")
 else:
     # Generate this using non_interactive_radial averaging
-    with open("mc_noobject" + suffix + ".pickle", "rb") as handle:
+    with open(util.analysis_path / ("mc_noobject" + suffix + ".pickle"),"rb",) as handle:
         mc = pickle.load(handle)
 
     def compute_spectra(sim):
@@ -727,7 +728,7 @@ for style, style_ext in plot_styles:
             ecolor = "black"
         fig, ax = plt.subplots(1, 1, figsize=(8, 5))
 
-        for i in range(0, 5):
+        for i in range(len(util.simulations)):
             ax.barh(
                 str(i),
                 kc_mean_std[util.simulations[i]][0],
@@ -737,7 +738,7 @@ for style, style_ext in plot_styles:
                 height=0.8,
             )
 
-        for i in range(5, 10):
+        for i in range(0):
             ax.barh(
                 str(i),
                 kc_mean_std[util.simulations[i]][0],
@@ -747,7 +748,7 @@ for style, style_ext in plot_styles:
                 height=0.8,
             )
 
-        for i in range(10, 15):
+        for i in range(0):
             ax.barh(
                 str(i),
                 kc_mean_std[util.simulations[i]][0],
@@ -803,7 +804,7 @@ for style, style_ext in plot_styles:
             ecolor = "black"
         fig, ax = plt.subplots(1, 1, figsize=(8, 5))
 
-        for i in range(0, 4):
+        for i in range(len(util.simulations)):
             ax.bar(
                 str(i),
                 kc_mean_std[util.simulations[i]][0],
@@ -813,7 +814,7 @@ for style, style_ext in plot_styles:
                 label = "mix+CL11"
             )
 
-        for i in range(4, 11):
+        for i in range(0):
             ax.bar(
                 str(i),
                 kc_mean_std[util.simulations[i]][0],
@@ -823,7 +824,7 @@ for style, style_ext in plot_styles:
                 label=f"100% {[next(iter(util.system_compositions[i]))]}"
             )
 
-        for i in range(11, 15):
+        for i in range(0):
             ax.bar(
                 str(i),
                 kc_mean_std[util.simulations[i]][0],
