@@ -137,7 +137,23 @@ dmypy.json
 *.xvg
 *.png
 *.pickle
+*.tga
+
+
 
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+#folders
+Figures/
+corrected_mean_sem.npy
+kc_mean_std.npy
+mdout.mdp
+unscaled_kc_mean_std.npy
+vis.gro
+settings.json
+.TCL2_equilibration.xtc_offsets.lock
+.TCL2_equilibration.xtc_offsets.lock
+todelete/
+systems_TLCL
