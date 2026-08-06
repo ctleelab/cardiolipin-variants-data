@@ -27,12 +27,12 @@ rvdw                     = 1.1
 ; Center of mass removal
 comm-mode                = Linear
 nstcomm                  = 100
-comm-grps                = Solvent Bilayer
+comm-grps                = System
 
 tcoupl                   = v-rescale
-tc-grps                  = Solvent Bilayer
-tau_t                    = 1.0 1.0          ; one value per group
-ref_t                    = 310.0 310.0      ; one value per group
+tc-grps                  = System
+tau_t                    = 1.0         ; one value per group
+ref_t                    = 310.0      ; one value per group
 
 ; Pressure coupling:
 Pcoupl                   = c-rescale

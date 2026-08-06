@@ -120,6 +120,7 @@ venv.bak/
 # mkdocs documentation
 /site
 
+
 # mypy
 .mypy_cache/
 .dmypy.json
@@ -141,3 +142,26 @@ dmypy.json
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+# Directories 
+TCL1/
+TCL2/
+TLCL/
+Martini-glass/
+PNG/
+Figures/
+analysis/
+todelete/
+
+#Files
+corrected_mean_sem.npy
+kc_mean_std.npy
+mdout.mdp
+unscaled_kc_mean_std.npy
+vis.gro
+equilibration.sh
+m_equilibration.sh
+main_continue.sh
+settings.json
+.TCL2_equilibration.xtc_offsets.lock
+.TCL2_equilibration.xtc_offsets.npz

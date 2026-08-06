@@ -1,42 +1,42 @@
-integrator               = md
-tinit                    = 0.0
-dt                       = 0.020
-nsteps                   = 5000000  ; 100 ns 
+integrator               = md ;El "método de cálculo" que usa para decidir cómo se mueve todo de una fotografía a la siguiente
+tinit                    = 0.0 ;inidica en que momento empieza la simulación
+dt                       = 0.020 ;representa un salta de tiempo de 20 femtosegundos
+nsteps                   = 5000000  ; el numero de fotografias que va a tomar
 
-nstxout                  = 0
-nstvout                  = 0
-nstfout                  = 0
-nstlog                   = 0
-nstenergy                = 0
-nstxout-compressed       = 0    ; skip writing xtc
+nstxout                  = 0 ; number of steps that elapse between writing coordinates to the output trajectory file
+nstvout                  = 0 ; number of steps that elapse between writing velocities to the output trajectory file 
+nstfout                  = 0 ; number of steps that elapse between writing forces to the output trajectory file
+nstlog                   = 0 ;  number of steps that elapse between writing energies to the log file
+nstenergy                = 0 ; number of steps that elapse between calculating the energies, 0 is never
+nstxout-compressed       = 0    ; skip writing xtc,   number of steps that elapse between writing position coordinates using lossy compression
 
-cutoff-scheme            = Verlet
-nstlist                  = 40
+cutoff-scheme            = Verlet ; Generate a pair list with buffering
+nstlist                  = 40 ;Interval between steps that update the neighbor list. 
 
-ns_type                  = grid
-pbc                      = xyz
-verlet-buffer-tolerance  = 0.005
+ns_type                  = grid ;
+pbc                      = xyz ;use periodic boundary conditions in all directions
+verlet-buffer-tolerance  = 0.005 ; This sets the maximum tolerated error in the average pressure due to missing Lennard-Jones interactions 
 
-epsilon_r                = 15
+epsilon_r                = 15 ; The relative dielectric constant
 coulombtype              = reaction-field
-rcoulomb                 = 1.1
-vdw_type                 = cutoff
-vdw-modifier             = Potential-shift-verlet
-rvdw                     = 1.1
+rcoulomb                 = 1.1 ;the distance for the Coulomb cut-off
+vdw_type                 = cutoff ;plain cut-off with pair list radius rlist and VdW
+vdw-modifier             = Potential-shift-verlet ;Shift the Van der Waals potential by a constant such that it is zero at the cut-off
+rvdw                     = 1.1 ;distance for the LJ or Buckingham cut-off
 
-tcoupl                   = v-rescale
-tc-grps                  = system
-tau_t                    = 1.0
-ref_t                    = 310.0
+tcoupl                   = v-rescale ;Temperature coupling using velocity rescaling with a stochastic term
+tc-grps                  = system ;groups to couple to separate temperature baths
+tau_t                    = 1.0 ; time constant for coupling 
+ref_t                    = 310.0 ; reference temperature for coupling 
 
 ; Pressure coupling:
-Pcoupl                   = parrinello-rahman
+Pcoupl                   = parrinello-rahman ;Extended-ensemble pressure coupling where the box vectors are subject to an equation of motion.
 Pcoupltype               = semiisotropic
 tau_p                    = 4.0
 compressibility          = 3e-4 3e-4    ; semi-isotropic requires x/y and z
 ref_p                    = 1.0  1.0     ; semi-isotropic requires x/y and z   
 
 ; GENERATE VELOCITIES FOR STARTUP RUN:
-gen_vel                  = no
+gen_vel                  = no ;Do not generate velocities
 
 refcoord_scaling         = all
