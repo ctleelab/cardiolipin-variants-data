@@ -1,0 +1,23 @@
+#creating .top files for martini glass
+
+# #TCL1
+import subprocess
+
+#your files
+top = "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/figs_tcl/TCL1_martiniglass.top"
+gro = "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/scripts/TCL1_eq6.gro"
+xtc = "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/scripts/TCL1_eq6.xtc"
+tpr = "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/scripts/TCL1_eq6.tpr"
+PATH="/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/figs_tcl/TCL1eqvis"
+# step1: Create MartiniGlass visualization topology
+martini_glass_top = f"martiniglass -p {top} -vf -f {gro}"
+subprocess.run(martini_glass_top, shell=True, check=True)
+
+#step2: Make visualization gro
+trj = f"gmx trjconv -f {gro} -s {gro} -n index.ndx -o {PATH}vis.gro"
+subprocess.run(trj, shell=True, check=True)
+
+# step3: Make whole/centered trajectory
+xtc = f"echo 0 0 |gmx trjconv -f {xtc} -n index.ndx -s {tpr} -pbc mol -center -o {PATH}traj_whole.xtc"
+subprocess.run(xtc, shell=True, check=True)
+ 

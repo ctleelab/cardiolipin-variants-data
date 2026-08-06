@@ -1,0 +1,9 @@
+; Visualisation topology for CL
+; NOT FOR SIMULATIONS
+
+[ moleculetype ]
+CL_vis 1
+
+[ atoms ]
+1 TQ5 1 ION CL 1 -1.0 35.453
+

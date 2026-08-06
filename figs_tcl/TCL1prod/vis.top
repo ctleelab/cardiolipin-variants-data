@@ -1,0 +1,13 @@
+#include "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/figs_tcl/TCL1prod/NA_vis.itp"
+#include "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/figs_tcl/TCL1prod/CL_vis.itp"
+#include "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/figs_tcl/TCL1prod/W_vis.itp"
+#include "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/figs_tcl/TCL1prod/TCL1_vis.itp"
+[ system ]
+; name
+INSANE! Membrane UpperLeaflet>M3.TCL1=1 LowerLeaflet>M3.TCL1=1
+
+[ molecules ]
+TCL1_vis	2704
+TCL1_vis	2704
+NA_vis	14429
+CL_vis	3613

@@ -1,0 +1,18 @@
+#include "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/toppar/martini_v3.0_v2/martini_v3.0.0_ions_v1.itp"
+#include "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/toppar/martini_v3.0_v2/martini_v3.0.0_solvents_v1.itp"
+#include "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/toppar/martini_v3.0_v2/martini_v3.0.0_phospholipids_CL_v2.itp"
+#include "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/toppar/martini_v3.0_v2/martini_v3.0.0_phospholipids_MLCL_v2.itp"
+#include "/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/toppar/martini_v3.0_v2/martini_v3.0_TLCL.itp"
+
+[system]
+; name
+INSANE! Membrane UpperLeaflet>M3.TCL2=1 LowerLeaflet>M3.TCL2=1
+
+
+[ molecules ]
+; name  number
+TLCL          2704
+TLCL          2704
+W           248214
+NA           14429
+CL            3613
