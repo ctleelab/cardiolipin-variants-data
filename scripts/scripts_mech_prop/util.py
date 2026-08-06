@@ -18,110 +18,33 @@ from functools import partial
 
 # simulations = [5, 6, 7, 8, 9, 10, 11]
 simulations = [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15
+   1,
+   2,
+   3
 ]
 
 system_compositions = {
     1: {
-        "CL10": 18,
-        "CL11": 2,
-        "TOCL": 79,
-        "MLCL": 1
+        "TLCL": 100
     },
     2: {
-        "CL10": 23,
-        "CL11": 20,
-        "TOCL": 56,
-        "MLCL": 1
+        "TCL1": 100
     },
     3: {
-        "CL10": 25,
-        "CL11": 4,
-        "TOCL": 51,
-        "MLCL": 15,
-        "MLC1": 5
-    },
-    4: {
-        "CL10": 13,
-        "CL11": 53,
-        "TOCL": 4,
-        "MLCL": 1,
-        "MLC1": 20,
-        "MLC2": 9
-    },
-    5: {
-        "CL10": 100
-    },
-    6: {
-        "CL11": 100
-    },
-    7: {
-        "TOCL": 100
-    },
-    8: {
-        "MLCL": 100
-    },
-    9: {
-        "POCL": 100
-    },
-    10: {
-        "MLC1": 100,
-    },
-    11: {
-        "MLC2": 100,
-    },
-    12: {
-        "CL10": 18,
-        "POCL": 2,
-        "TOCL": 79,
-        "MLCL": 1
-    },
-    13: {
-        "CL10": 23,
-        "POCL": 20,
-        "TOCL": 56,
-        "MLCL": 1
-    },
-    14: {
-        "CL10": 25,
-        "POCL": 4,
-        "TOCL": 51,
-        "MLCL": 15,
-        "MLC1": 5
-    },
-    15: {
-        "CL10": 13,
-        "POCL": 53,
-        "TOCL": 4,
-        "MLCL": 1,
-        "MLC1": 20,
-        "MLC2": 9
+        "TCL2": 100
     }
 }
 
-scratch_path = Path("/home/csarto/scratch/CLv/systems/")
-sim_path = Path("/data/csarto/scratch/CLv/systems/")   
-analysis_path = Path("/home/csarto/scratch/CLv/analysis/")
-script_path = Path("/home/csarto/scratch/Repos/cardiolipin-variants-data/scripts/scripts_mech_prop/")
-mdp_path = Path("/home/csarto/scratch/Repos/cardiolipin-variants-data/mdps_310/")
 
-membrane_sel = "resname CL10 CL11 TOCL MLCL POCL MLC1 MLC2"
-lipid_names = {"CL10", "CL11", "TOCL", "MLCL", "POCL", "MLC1", "MLC2"}
-phosphates_sel = "name PO41 PO42 GLC" # Consider calling this headgroups as it accounts for phosphates and GLC from Cardiolipin
+scratch_path = Path("/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/scripts")
+sim_path = Path("/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/scripts")   
+analysis_path = Path("/scratch/local/montsecampa/cardiolipin-variants-data/.pixi/analysis-ENLACE")
+script_path = Path("/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/scripts/scripts_mech_prop")
+mdp_path = Path("/scratch/local/montsecampa/cardiolipin-variants-data/cardiolipin-variants-data/mdps_310")
+
+membrane_sel = "resname TLCL TCL1 TCL2"
+lipid_names = {"TLCL", "TCL1", "TCL2"}
+phosphates_sel = "name PO41 PO42" # Consider calling this headgroups as it accounts for phosphates and GLC from Cardiolipin
 
 gmxls_bin = Path(
     "/software/repo/gromacs/2016.3-ls/bin/gmx_LS"
@@ -163,9 +86,9 @@ def _check_leaflet(u):
     # ag = u.select_atoms("resname POPC DOPC POPE DOPE")
     # u.trajectory.add_transformations(center_membrane(ag, shift=5))
     # print('Centered')
-    rcutoff, n = optimize_cutoff(u, "name PO4")
+    rcutoff, n = optimize_cutoff(u, phosphates_sel)
     print(rcutoff, n)
-    leafs = LeafletFinder(u, "name PO4", rcutoff, pbc=True)
+    leafs = LeafletFinder(u,phosphates_sel,rcutoff,pbc=True)
     top = leafs.groups(0)
     bottom = leafs.groups(1)
     # leafs.write_selection('selection.vmd')
@@ -180,7 +103,7 @@ def check_leaflet(top, gro):
     u = mda.Universe(top, gro, topology_format="ITP")
     return _check_leaflet(u)
 
-
+#This function does..... 
 def statistical_inefficiency(
     data,
     blocks: npt.NDArray[np.int32] = np.arange(1, 257, 1),
